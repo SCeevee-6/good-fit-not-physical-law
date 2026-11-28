@@ -1,0 +1,15 @@
+rule,value,threshold,result
+"G-H1 oracle coverage at 0.5 %, degrees 2/3/4",97/97/99,>= 90 each,pass
+"G-H2 base coverage at 0.5 %, degrees 2/3/4",81/86/93,< 90 at one or more,pass
+"G-H3 median nu at 0.5 % / 2 %, degrees 2/3/4",1.95:0.16/2.07:0.17/2.37:0.18,ratio >= 4 each,pass
+"coverage base, noise index 0, degrees 2/3/4",81/86/93,report,
+"coverage oracle, noise index 0, degrees 2/3/4",97/97/99,report,
+"coverage known, noise index 0, degrees 2/3/4",81/86/92,report,
+"coverage w15, noise index 0, degrees 2/3/4",92/95/96,report,
+"coverage w31, noise index 0, degrees 2/3/4",10/12/19,report,
+"coverage base, noise index 1, degrees 2/3/4",96/96/97,report,
+"coverage oracle, noise index 1, degrees 2/3/4",96/95/95,report,
+"coverage known, noise index 1, degrees 2/3/4",95/95/96,report,
+"coverage w15, noise index 1, degrees 2/3/4",96/97/95,report,
+"coverage w31, noise index 1, degrees 2/3/4",88/89/87,report,
+jobs with errors,0,report,

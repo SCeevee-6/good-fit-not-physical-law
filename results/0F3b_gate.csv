@@ -1,0 +1,24 @@
+rule,value,threshold,result
+projected bound below the exact h^2 at every band point,0 violations in 680000,0,pass
+0F-3 censoring counts reproduced,680 of 680 rows equal,all,pass
+A degree 2: censored share exact -> projected (predicted <= half),0.889 -> 0.725,cp <= cx/2,did not hold
+"A degree 2: median log(g_lower / g_true), exact vs projected",0.035 vs 0.009,report,
+A degree 3: censored share exact -> projected (predicted <= half),0.752 -> 0.567,cp <= cx/2,did not hold
+"A degree 3: median log(g_lower / g_true), exact vs projected",0.154 vs 0.072,report,
+A degree 4: censored share exact -> projected (predicted <= half),0.530 -> 0.002,cp <= cx/2,held
+"A degree 4: median log(g_lower / g_true), exact vs projected",0.697 vs 0.175,report,
+B degree 2: censored share exact -> projected (predicted <= half),0.897 -> 0.801,cp <= cx/2,did not hold
+"B degree 2: median log(g_lower / g_true), exact vs projected",0.213 vs 0.063,report,
+B degree 3: censored share exact -> projected (predicted <= half),0.673 -> 0.249,cp <= cx/2,held
+"B degree 3: median log(g_lower / g_true), exact vs projected",0.847 vs 0.460,report,
+E4 degree 2: censored share exact -> projected (predicted <= half),0.844 -> 0.710,cp <= cx/2,did not hold
+"E4 degree 2: median log(g_lower / g_true), exact vs projected",0.676 vs 0.404,report,
+E4 degree 3: censored share exact -> projected (predicted <= half),0.808 -> 0.621,cp <= cx/2,did not hold
+"E4 degree 3: median log(g_lower / g_true), exact vs projected",0.626 vs 0.266,report,
+H degree 2: censored share exact -> projected (predicted <= half),0.869 -> 0.717,cp <= cx/2,did not hold
+"H degree 2: median log(g_lower / g_true), exact vs projected",0.015 vs 0.005,report,
+H degree 3: censored share exact -> projected (predicted <= half),0.822 -> 0.641,cp <= cx/2,did not hold
+"H degree 3: median log(g_lower / g_true), exact vs projected",0.065 vs 0.019,report,
+H degree 4: censored share exact -> projected (predicted <= half),0.552 -> 0.384,cp <= cx/2,did not hold
+"H degree 4: median log(g_lower / g_true), exact vs projected",0.131 vs 0.048,report,
+jobs with errors,0,report,
