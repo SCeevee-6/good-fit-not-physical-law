@@ -52,3 +52,9 @@ Post-hoc report, labelled so: coverage against the median lowest reliability for
 ## Limits
 
 One five-state system, one noise level, one library family, 20 design seeds, a coarse 5-D law grid (7 per axis).
+
+## Addendum 1 (2026-11-28, after run 1, before run 2): procedure only
+
+Run 1 (commit de1f37de) was cancelled at Kaggle's 12 h session limit. Its calibration phase had finished (100 jobs, none failed, 846 s). The design phase ran about 11.75 h without finishing, which is far slower than my estimate from the capped pipeline test. All job files were in /tmp and were lost with the session, so no result of run 1 was seen.
+
+Run 2 changes only the procedure. Job files are written directly to the Kaggle output folder, so a kill keeps every finished job. Calibration runs in its own kernel (mode E5C). Design is split into four kernels of five seeds (200-204, 205-209, 210-214, 215-219; modes E5D<lo>-<hi>), one worker per seed. Code, seeds, systems, arms, caps, gates and predictions are unchanged. A design job that hits its 6 h per-job limit is recorded as an error and reported, not rerun.

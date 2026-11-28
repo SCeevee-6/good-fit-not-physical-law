@@ -25,6 +25,14 @@ with urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repo
     zipfile.ZipFile(io.BytesIO(r.read())).extractall('/tmp/src')
 root = os.path.join('/tmp/src', os.listdir('/tmp/src')[0])
 n = os.cpu_count() or 4
+SEED_BLOCK = ''
+if SEED_BLOCK:
+    os.environ['OE5_SEEDS'] = SEED_BLOCK
+    lo_, hi_ = map(int, SEED_BLOCK.split('-')); n = hi_ - lo_ + 1        # one worker per design seed in the block
+# job files go straight to the output folder, so a session-limit kill keeps every finished job
+os.makedirs('/kaggle/working/0E5_jobs', exist_ok=True); os.makedirs(os.path.join(root, 'results'), exist_ok=True)
+if not os.path.exists(os.path.join(root, 'results', '0E5_jobs')):
+    os.symlink('/kaggle/working/0E5_jobs', os.path.join(root, 'results', '0E5_jobs'))
 print('cpus', n, 'root', root, flush=True)
 try:
     for ph in PHASES:

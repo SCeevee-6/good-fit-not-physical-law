@@ -36,7 +36,10 @@ def jobs(phase):
     if phase == 'calib':
         return [('E5', 1, s) for s in CALIB_SEEDS]
     import design as D
-    return [('E5', s) for s in ((0,) if QUICK else D.SEEDS)]
+    seeds = (0,) if QUICK else D.SEEDS
+    if os.environ.get('OE5_SEEDS'):                       # e.g. '200-204': one block of design seeds per kernel
+        lo, hi = map(int, os.environ['OE5_SEEDS'].split('-')); seeds = tuple(s for s in seeds if lo <= s <= hi)
+    return [('E5', s) for s in seeds]
 
 
 def _worker(args):

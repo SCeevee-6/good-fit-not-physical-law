@@ -10,6 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def slug(mode):
+    if mode.startswith('E5') and mode != 'E5':
+        return 'ceg-0e5-' + mode[3:].lower().replace('-', 'to')
     return {'R': 'ceg-0r', 'E': 'ceg-0e', 'C': 'ceg-0c', 'D': 'ceg-0d', 'F': 'ceg-0f', 'F3': 'ceg-0f3', 'F4': 'ceg-0f4', 'G': 'ceg-0g', 'H': 'ceg-0h', 'S1': 'ceg-s1', 'F3B': 'ceg-0f3b', 'E5': 'ceg-0e5'}.get(mode, f'ceg-0b-{mode}')
 
 
@@ -38,6 +40,12 @@ def main():
         else:
             src = open(os.path.join(HERE, 'kaggle_0B.py'), encoding='utf-8').read()
             src = src.replace("MODE = 'main'", f"MODE = '{mode}'").replace("COMMIT = '9f1cf045'", f"COMMIT = '{commit}'")
+        if mode.startswith('E5') and mode != 'E5':           # E5C: calibration only; E5D<lo>-<hi>: one block of design seeds
+            src = open(os.path.join(HERE, 'kaggle_0E5.py'), encoding='utf-8').read().replace("COMMIT = 'REPLACE'", f"COMMIT = '{commit}'")
+            if mode == 'E5C':
+                src = src.replace("PHASES = ('calib', 'design')", "PHASES = ('calib',)")
+            else:
+                src = src.replace("PHASES = ('calib', 'design')", "PHASES = ('design',)").replace("SEED_BLOCK = ''", f"SEED_BLOCK = '{mode[3:]}'")
         open(os.path.join(d, 'run.py'), 'w', encoding='utf-8', newline='\n').write(src)
         meta = dict(id=f'{user}/{slug(mode)}', title=slug(mode), code_file='run.py', language='python', kernel_type='script',
                     is_private=True, enable_gpu=False, enable_tpu=False, enable_internet=True,
