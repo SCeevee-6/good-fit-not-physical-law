@@ -1,0 +1,522 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,graphicx,array}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\graphicspath{{figures/}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}\newtheorem{example}[theorem]{Example}
+
+\newcommand{\R}{\mathbb{R}}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\xih}{\hat{\xi}}
+\newcommand{\Kb}{\bar K}
+
+\title[Where the data decide the law]{Where the Data Decide the Law: Exact Zones and a Horizon Theorem for Equations Learned from Data}
+\author{Shreyan Chethan}
+\date{}
+
+\begin{document}
+\begin{abstract}
+An equation learned from data is usually judged by how well it predicts, but a physical law has to hold at states the data never visited. I ask where the data actually decide a law. For a polynomial library fitted to noisy trajectories, the coefficient vectors consistent with the data form an ellipsoid, and the range of any law over that ellipsoid has a closed form. This splits the state space into a certified zone (every consistent model obeys the law), a refuted zone (every one breaks it) and an undecided zone. With exact regressors I prove that the probability of each zone at a state is $\Phi(z-\sqrt q)$ and $\Phi(-z-\sqrt q)$, where $z$ is the margin in standard deviations. I prove that the half-width of the law range outside the data is bracketed by the Chebyshev polynomial of the state's gauge, with a test polynomial that no data-free argument can beat, so the radius inside which a law is decided grows only like $(n/\sigma^2)^{1/2d}$ in the number of rows $n$, the noise $\sigma$ and the library degree $d$. A library of higher degree than the law's margin always has a finite horizon, and a projected Christoffel-function bound closes most of the remaining gap to the exact value (from 2.4--2.9 times to 1.1--1.4 times). Certifying a law on a whole domain reduces to a polynomial system that an exact solver decides; 93 of 93 attempted certificates were verified under the first confidence set and 63 of 63 under the corrected one. A corrected-score estimator brings the four-state SEIR test system to nominal coverage at degree 2 (95 of 100 runs, from 0 of 100). On simulated systems the 95\% set covers the truth in 90--97 of 100 runs at 2\% noise. On two real series, the same machinery finds that the hare--lynx records decide none of the laws I posed, and that a degree-2 library for COVID-19 reported cases is in conflict with the data on a median of 15\% of the law domain. All experiments had protocols and pass rules committed before they ran, and failed rules are reported with the passed ones.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Sparse regression can recover the equations of a dynamical system from trajectories \cite{BPK16}. A recovered equation is normally checked by held-out prediction error. That check says nothing about a physical law the equation is supposed to obey at states outside the training data: that populations stay non-negative, that a region traps the flow, that a conserved total is conserved. In the simulated systems of this study, between 42\% and 82\% of the models whose held-out error is within 10\% of the best break such a law, and 93--100\% do when the library is missing a term (Section~\ref{sec:gap}). I follow one question: \emph{given a data set and a model class, at which states do all models that fit the data equally well obey a law, at which do they all break it, and at which can the data not tell?}
+
+\subsection*{An example with no statistics}
+Take a series R--L branch in parallel with a series R--C branch, both resistors equal to $R$, with $L=\tau R$ and $C=\tau/R$. Both branches obey $\tau\dot z=v-z$ for the capacitor voltage and for $y=R\,i_L$, so $y=x$ for every drive $v(t)$. The port current is $v/R$ for every $\tau$, so no terminal measurement can tell one $\tau$ from another. The stored energy is $E=\tau x^2/R$ and $\dot E=2x(v-x)/R$. Drive the circuit with $v=2$~V on $[0,1)$ and $1$~V afterwards. Just after the step, $\dot E=-3.92$~W for $\tau=0.2$ and $+0.49$~W for $\tau=3$, while both circuits take exactly 1~W through the port (Figure~\ref{fig:circuit}). The law ``the circuit is storing energy'' is refuted for $\tau<\tau^*=1/\ln 2$ and certified above it, and perfect terminal data leave it undecided at any amount of data. One internal measurement settles it. In a fitted model the same structure appears gradually: the data decide a law near where they were taken and stop deciding it farther out. This paper makes that statement exact.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_circuit.png}
+\caption{Identical terminal data, opposite sign of the internal energy law. (a) Port current for $\tau=0.2$ and $\tau=3$. (b) Stored-energy rate for the same two circuits. (c) The rate at $t=1^+$ against $\tau$, with zero crossing at $\tau^*=1/\ln 2$. Identities checked symbolically; the two rates agree to $10^{-7}$ when the branches are integrated separately.}\label{fig:circuit}
+\end{figure}
+
+\subsection*{What I show}
+\begin{enumerate}
+\item \textbf{Law zones in closed form} (Section~\ref{sec:zones}). Over the ellipsoid of models consistent with the data, the range of any law at a state is $a(u)^\top\hat\xi\pm\sqrt{qK(u)}$. The sign pattern gives certified, refuted and undecided zones. A refuted zone is a statement about the library: if the true system obeys the law, the truth is outside the class.
+\item \textbf{Certificates over whole domains} (Section~\ref{sec:zones}). ``Every consistent model obeys the law everywhere on $D$'' is a polynomial system in the state. A grid of states cannot decide that statement, and an exact solver can.
+\item \textbf{The law horizon} (Section~\ref{sec:horizon}). The half-width outside the data is controlled by Chebyshev polynomials. With exact regressors the zone probabilities are exact, the radius inside which a law is decided is bracketed in closed form and grows like $(n/\sigma^2)^{1/2d}$, a library of higher degree than the law has a finite horizon at every sample size, and the data seen along one direction give a lower bound within a factor 1.1--1.4 of the exact value in the tested cases.
+\item \textbf{A calibrated set for noisy states} (Section~\ref{sec:estimation}). A corrected-score estimator extends the confidence set to a four-state system whose regressors carry noise.
+\item \textbf{Evidence} (Section~\ref{sec:experiments}). Calibration on simulated systems, 680{,}000 rays checked against the horizon band, two real series, and a Galerkin closure for 2D Navier--Stokes.
+\end{enumerate}
+
+\subsection*{Relation to earlier work}
+Sparse identification of nonlinear dynamics \cite{BPK16} supplies the models. Constrained variants build some laws into the library, such as energy-preserving quadratic terms \cite{LB18} and trapping regions \cite{K21}, and counterexample-guided learning checks a property with a solver and feeds violations back \cite{CRG19}. Ensemble and Bayesian versions report uncertainty on coefficients \cite{FFB22,Hir22}, and Rashomon sets collect all near-optimal models \cite{Sem22}. In control, data informativity and set-membership methods certify properties for every system consistent with noisy data, including polynomial systems by sum-of-squares \cite{vW22,MA}. What I add to this picture is the explicit zone map of a law over the consistent set, with the probability of each zone, a horizon radius with its scaling in $(n,\sigma,d)$, and the use of a polynomial library's inverse Christoffel function \cite{LP19} as the variance of a law. My literature check is partial, and the closest items above need a careful reading before any priority claim.
+
+\subsection*{Pre-registration}
+Every experiment below had its protocol and pass rules committed to the public repository before it ran, with the commit hashes listed in Appendix~\ref{app:gates}. Changes after a first look are dated addenda made before the run they affect. Rules that failed stay in the tables.
+
+\section{Law zones}\label{sec:zones}
+
+\subsection{Setting}
+A state $u\in\R^s$ evolves as $\dot x_j=\xi_j^\top\varphi(x)$, where $\varphi(u)\in\R^p$ is a library of monomials and $\xi_j$ the coefficients of equation $j$. I treat one equation at a time and stack equations only for laws that couple them. The data are rows $\varphi(u_i)$, $i=1,\dots,n$, collected in the design matrix $\Theta$, with targets $y=\Theta\xi+e$ and noise $e\sim N(0,\Sigma)$ with $\Sigma$ known. Put
+\[
+G=\Theta^\top\Sigma^{-1}\Theta,\qquad \hat\xi=G^{-1}\Theta^\top\Sigma^{-1}y,\qquad
+\mathcal E=\{\xi:(\xi-\hat\xi)^\top G(\xi-\hat\xi)\le q\},
+\]
+where $q=\chi^2_{p,1-\alpha}$. With exact regressors and the truth in the library, $P(\xi_0\in\mathcal E)=1-\alpha$. In Section~\ref{sec:estimation} I replace the exact-regressor assumption by an estimated set. A second set, the Rashomon set, replaces $q$ by a fixed fraction of the minimum residual sum of squares (a factor 1.21, matching the 10\% rule below); it does not shrink with $n$.
+
+A \emph{law} is a sign condition $a(u)^\top\xi\ge-\mathrm{tol}$ on a domain $D$, where $a(u)$ is polynomial in $u$ and the condition is linear in the coefficients. Positivity of a population on the face $x_j=0$, $S'\le0$, $R'\ge0$, conservation of a total, and a trapping inequality $\nabla V\cdot f\le 0$ on a level set of $V$ all have this form.
+
+\subsection{Range of a law over the consistent set}
+\begin{lemma}[Law range]\label{lem:range}
+Let $K(u)=a(u)^\top G^{-1}a(u)$. Then $\max_{\xi\in\mathcal E}a(u)^\top\xi=a(u)^\top\hat\xi+\sqrt{qK(u)}$ and $\min_{\xi\in\mathcal E}a(u)^\top\xi=a(u)^\top\hat\xi-\sqrt{qK(u)}$, and both are attained.
+\end{lemma}
+\begin{proof}
+Write $\xi=\hat\xi+G^{-1/2}w$ with $\|w\|^2\le q$. Then $a^\top(\xi-\hat\xi)=(G^{-1/2}a)^\top w$, and Cauchy--Schwarz gives $|a^\top(\xi-\hat\xi)|\le\|G^{-1/2}a\|\sqrt q=\sqrt{qK}$, with equality at $w=\pm\sqrt q\,G^{-1/2}a/\|G^{-1/2}a\|$.
+\end{proof}
+
+\begin{definition}[Zones]
+Put $m(u)=a(u)^\top\hat\xi+\mathrm{tol}$ and $h(u)=\sqrt{qK(u)}$. A state $u$ is \emph{certified} if $m(u)\ge h(u)$, \emph{refuted} if $m(u)+h(u)<0$, and \emph{undecided} otherwise.
+\end{definition}
+
+\begin{proposition}[What the zones mean]\label{prop:zones}
+(i) At a certified state every $\xi\in\mathcal E$ obeys the law. (ii) At a refuted state every $\xi\in\mathcal E$ violates it. (iii) If the true coefficients $\xi_0\in\mathcal E$, which holds with probability $1-\alpha$ simultaneously for all laws and states, then every refuted state is a state where the true library model violates the law. Consequently, if the true system obeys the law and a refuted state exists, then $\xi_0\notin\mathcal E$ or the true system is not in the library.
+\end{proposition}
+\begin{proof}
+(i) and (ii) are Lemma~\ref{lem:range}. For (iii), $\xi_0\in\mathcal E$ and (ii) give a violation by $\xi_0$. Since $\mathcal E$ is one set, the coverage statement does not depend on the number of laws or states.
+\end{proof}
+
+So a refuted zone is a misspecification signal. Its absence is not a certificate that the library is right.
+
+\subsection{Certificates over a whole domain}
+\begin{proposition}[Region certificate]\label{prop:region}
+Every $\xi\in\mathcal E$ obeys the law at every $u\in D$ if and only if, for all $u\in D$, $m(u)\ge0$ and $m(u)^2-qK(u)\ge0$. With $G^{-1}$ a constant matrix, both are polynomial inequalities in $u$ of degree at most $2\deg a$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:range}, the worst case at $u$ is $m(u)-h(u)\ge0$. Since $h\ge0$, this holds iff $m\ge0$ and $m^2\ge h^2$.
+\end{proof}
+The polynomial system is decided exactly by an SMT solver (z3 \cite{dMB08}) with rational arithmetic, and by a Bernstein branch-and-bound check for domains of three or four variables. A grid of states checks finitely many models and states at a time, and Proposition~\ref{prop:region} is a statement about a continuum of both.
+
+\subsection{One more measurement}
+\begin{proposition}[Rank-one update]\label{prop:update}
+Adding a data row $f\in\R^p$ with unit noise variance changes $G$ to $G+ff^\top$ and
+\[
+K_{\rm new}(u)=K(u)-\frac{\big(a(u)^\top G^{-1}f\big)^2}{1+f^\top G^{-1}f}.
+\]
+\end{proposition}
+\begin{proof}
+Sherman--Morrison: $(G+ff^\top)^{-1}=G^{-1}-G^{-1}ff^\top G^{-1}/(1+f^\top G^{-1}f)$; multiply by $a$ on both sides.
+\end{proof}
+The effect of any candidate measurement on the whole zone map is therefore cheap to evaluate, which makes measurement design aimed at a law, not at the coefficients, possible (Section~\ref{sec:design}).
+
+
+\section{The law horizon}\label{sec:horizon}
+
+This section is the core of the paper. I take a single-equation law $a(u)=\varphi(u)$ with a full library of degree $d$ in $s$ variables, so $p=\binom{s+d}{d}$, and independent noise of variance $\sigma^2$, so $G=\Theta^\top\Theta/\sigma^2$. Write $M=\Theta^\top\Theta/n$ and
+\[
+\Kb(u)=\varphi(u)^\top M^{-1}\varphi(u),\qquad K(u)=\frac{\sigma^2}{n}\Kb(u),\qquad h(u)=\sigma\sqrt{\frac qn\,\Kb(u)} .
+\]
+Let $\Omega$ be a centrally symmetric convex body, centred at $0$, that contains every data state (the library is translation invariant, so the centre costs nothing). Its gauge is $g(u)=\inf\{t>0:u/t\in\Omega\}$, and $g\le1$ on the data. $T_d$ is the Chebyshev polynomial of degree $d$; for $t\ge1$, $T_d(t)=\cosh(d\,\mathrm{arccosh}\,t)$, with $\tfrac12\rho^d\le T_d(t)\le\rho^d$ for $\rho=t+\sqrt{t^2-1}$, and $T_d^{-1}(y)=\cosh(\mathrm{arccosh}(y)/d)$ on $[1,\infty)$.
+
+\begin{lemma}[$\Kb$ is an extremal problem]\label{lem:extremal}
+$\Kb(u)=\max_{q\ne0}\;q(u)^2/\|q\|_n^2$ over polynomials $q$ in the span of the library, where $\|q\|_n^2=\frac1n\sum_iq(u_i)^2$. The maximum is attained at $q=c^\top\varphi$ with $c=M^{-1}\varphi(u)$.
+\end{lemma}
+\begin{proof}
+For $q=c^\top\varphi$, $\|q\|_n^2=c^\top Mc$. Cauchy--Schwarz in the $M$ inner product gives $(c^\top\varphi)^2=(c^\top MM^{-1}\varphi)^2\le(c^\top Mc)(\varphi^\top M^{-1}\varphi)$, with equality for $c\propto M^{-1}\varphi$.
+\end{proof}
+So $\Kb$ is the inverse Christoffel function of the empirical distribution of the data \cite{LP19}. It depends on the function space and the data, not on the basis. A larger library gives a larger $\Kb$ at every state, and any single test polynomial gives a lower bound on it.
+
+\subsection{How fast a polynomial grows outside a symmetric convex body}
+\begin{lemma}[Chebyshev growth]\label{lem:growth}
+Let $\deg q\le d$ and $|q|\le1$ on $\Omega$. If $g(u)\ge1$ then $|q(u)|\le T_d(g(u))$. The bound is attained by $T_d(\ell)$, where $\ell$ is a linear functional with $|\ell|\le1$ on $\Omega$ and $\ell(u/g(u))=1$. Hence
+\[
+\sup\{|q(u)|:\deg q\le d,\ |q|\le1\text{ on }\Omega\}=T_d(g(u)).
+\]
+\end{lemma}
+\begin{proof}
+The point $u/g$ is on the boundary of $\Omega$, and $\Omega$ is symmetric and convex, so the segment $\{\lambda u/g:|\lambda|\le1\}$ lies in $\Omega$. The univariate polynomial $r(\lambda)=q(\lambda u/g)$ has degree at most $d$ and $|r|\le1$ on $[-1,1]$, so Chebyshev's inequality \cite{Riv90} gives $|r(\lambda)|\le T_d(|\lambda|)$ for $|\lambda|\ge1$; take $\lambda=g$. For attainment, a supporting hyperplane of $\Omega$ at $u/g$ gives $\ell$ with $\ell\le1$ on $\Omega$ and $\ell(u/g)=1$, and symmetry gives $|\ell|\le1$ there. Then $|T_d(\ell)|\le1$ on $\Omega$ and $T_d(\ell(u))=T_d(g)$.
+\end{proof}
+I believe this is a classical fact about convex bodies, but I have not yet found a reference for the multivariate form; the univariate case is Chebyshev's. Its consequence is what matters: no test polynomial that uses only the supremum over $\Omega$ can beat $T_d(\ell)$ as a lower bound on $\Kb$. A tighter bound has to use where in $\Omega$ the data lie (Theorem~\ref{thm:projected}).
+
+\subsection{The two-sided band}
+\begin{theorem}[Band]\label{thm:band}
+Let $N^2=\sup_{v\in\Omega}\Kb(v)$. For $g(u)\ge1$,
+\[
+T_d(g)^2\le\Kb(u)\le N^2\,T_d(g)^2,\qquad\text{so}\qquad \sigma\sqrt{\tfrac qn}\,T_d(g)\le h(u)\le\sigma\sqrt{\tfrac qn}\,N\,T_d(g),
+\]
+and $N^2\ge p$.
+\end{theorem}
+\begin{proof}
+\emph{Upper side.} For any $q$ and any $v\in\Omega$, Lemma~\ref{lem:extremal} at $v$ gives $q(v)^2\le\Kb(v)\|q\|_n^2\le N^2\|q\|_n^2$. So $q/(N\|q\|_n)$ is bounded by 1 on $\Omega$, and Lemma~\ref{lem:growth} gives $q(u)^2\le N^2\|q\|_n^2T_d(g)^2$. Take the maximum over $q$ and use Lemma~\ref{lem:extremal} at $u$. \emph{Lower side.} The polynomial $T_d(\ell)$ is in the library span, and $\|T_d(\ell)\|_n\le1$ because every data state is in $\Omega$. Lemma~\ref{lem:extremal} gives $\Kb(u)\ge T_d(g)^2$. \emph{$N^2\ge p$.} $\frac1n\sum_i\Kb(u_i)=\tr(M^{-1}M)=p$ and each $u_i\in\Omega$.
+\end{proof}
+Only the lower side needs the full library; the upper side needs only degree at most $d$. The band is a factor $N^2\ge p$ wide in $\Kb$, so it cannot close in general.
+
+\subsection{A sharper lower bound: the data seen along one direction}
+\begin{theorem}[Projected Christoffel bound]\label{thm:projected}
+For any linear functional $\ell$ put $t_i=\ell(u_i)$, $t=\ell(u)$, and
+\[
+k_d(t)=\max_{\deg r\le d}\frac{r(t)^2}{\frac1n\sum_ir(t_i)^2}=v^\top M_\ell^{-1}v,\qquad v_k=T_k(t),\quad (M_\ell)_{jk}=\tfrac1n\sum_iT_j(t_i)T_k(t_i).
+\]
+Then $\Kb(u)\ge\sup_\ell k_d(\ell(u))\ge T_d(g)^2/\big(\frac1n\sum_iT_d(\ell^*(u_i))^2\big)\ge T_d(g)^2$, where $\ell^*$ is a supporting functional at $u/g$. In one variable the first inequality is an equality.
+\end{theorem}
+\begin{proof}
+The polynomials $r(\ell(x))$ with $\deg r\le d$ form a subspace of the library span, so Lemma~\ref{lem:extremal} on the subspace gives the first inequality, and the Rayleigh quotient gives $v^\top M_\ell^{-1}v$. The second takes $r=T_d$ and $\ell=\ell^*$. The third uses $|T_d(\ell^*(u_i))|\le1$. For $s=1$ the subspace is the whole span.
+\end{proof}
+If the projected data have a limit distribution $\nu$ on $[-1,1]$, $k_d$ tends to the inverse Christoffel function of $\nu$. Two closed cases: data at Chebyshev nodes (arcsine $\nu$) give $M_\ell=\mathrm{diag}(1,\tfrac12,\dots,\tfrac12)$ exactly, so $k_d(t)=1+2\sum_{k=1}^dT_k(t)^2$, equal to $2d+1$ at $t=1$ against $1$ from the $T_d$ bound; uniform $\nu$ gives $k_d(t)=\sum_k(2k+1)P_k(t)^2$ with Legendre $P_k$, equal to $(d+1)^2$ at $t=1$. Near the data the plain $T_d$ bound therefore undershoots by a factor between $2d+1$ and $(d+1)^2$ in these two cases.
+
+\subsection{The noise model written in: exact zone probabilities}
+\begin{theorem}[Zone probabilities]\label{thm:prob}
+Assume exact regressors, Gaussian noise with known covariance, and the truth in the library. Let $\mu(u)=a(u)^\top\xi_0+\mathrm{tol}$ be the true margin and $z(u)=\mu(u)/\sqrt{K(u)}$. Then
+\[
+P(\text{certified at }u)=\Phi\big(z-\sqrt q\big),\qquad P(\text{refuted at }u)=\Phi\big(-z-\sqrt q\big),
+\]
+and $P(\text{decided at }u)\in[\Phi(|z|-\sqrt q),\,2\Phi(|z|-\sqrt q)]$.
+\end{theorem}
+\begin{proof}
+$m(u)-\mu(u)=a(u)^\top(\hat\xi-\xi_0)\sim N(0,K(u))$. The state is certified iff $m\ge\sqrt{qK}$, i.e.\ $(m-\mu)/\sqrt K\ge\sqrt q-z$, with probability $\Phi(z-\sqrt q)$. It is refuted iff $m<-\sqrt{qK}$, with probability $\Phi(-z-\sqrt q)$. The two events are disjoint, so their sum lies between the larger term and twice it.
+\end{proof}
+Where $|z|\ge\sqrt q$ a law is decided with probability at least $\tfrac12$. I call $\{|z|\ge\sqrt q\}$ the median decided region and its edge the median horizon (Figure~\ref{fig:theory}b). With noise in the regressors, $\hat\xi$ is biased and $m-\mu$ has a nonzero mean, so $z$ has to be replaced by $(\mu+b)/\sqrt K$ for a bias $b$; the formula is then unusable without a bias estimate. This is exactly the failure that a four-state system shows under the plain set (Section~\ref{sec:calibration}).
+
+\subsection{The horizon radius and how it scales}
+\begin{corollary}[Horizon radius]\label{cor:radius}
+Let $|\mu|=\mu_0>0$ at the states considered, which have $g\ge1$, and put $R=\mu_0\sqrt n/(\sigma\sqrt q)$. Then
+\begin{itemize}
+\item $T_d(g(u))\le R/N$ implies $|z|\ge\sqrt q$, so the law is decided at $u$ with probability at least $\tfrac12$;
+\item $T_d(g(u))>R$ implies $|z|<\sqrt q$;
+\item $T_d(g(u))\ge R\sqrt q/(\sqrt q-\Phi^{-1}(1-\beta/2))$ implies the law is decided at $u$ with probability at most $\beta$.
+\end{itemize}
+Along a ray, the median horizon $g_{\rm med}$ lies in $[T_d^{-1}(R/N),\,T_d^{-1}(R)]$, where the left end is read as 1 if $R/N<1$.
+\end{corollary}
+\begin{proof}
+$\Kb\ge T_d^2$ gives $|z|=\sqrt n\mu_0/(\sigma\sqrt{\Kb})\le\sqrt q\,R/T_d(g)$, and $\Kb\le N^2T_d^2$ gives $|z|\ge\sqrt q\,R/(NT_d(g))$. Each bullet follows by substitution into Theorem~\ref{thm:prob}. No monotonicity along the ray is needed.
+\end{proof}
+\emph{Scaling.} For large $y$, $T_d^{-1}(y)\approx(2y)^{1/d}/2$. The horizon radius therefore grows like
+\[
+\Big(\frac{n}{\sigma^2}\Big)^{1/(2d)},
+\]
+and the ratio of the bracket's ends tends to $N^{1/d}$. At $d=3$, four times the data moves the horizon out by $4^{1/6}=1.26$, and doubling the noise pulls it in by $2^{1/3}=1.26$. More data barely moves the horizon of a high-degree library. Figure~\ref{fig:theory}c shows the bracket for Chebyshev-node data.
+
+\begin{corollary}[Cost of deciding a law]\label{cor:cost}
+The law at $u$ is certified with probability at least $p_0$ iff $n\ge\sigma^2\Kb(u)\,(\sqrt q+\Phi^{-1}(p_0))^2/\mu_0^2$, for a fixed data distribution so that $\Kb(u)$ does not change with $n$. In a fixed library, halving the margin costs four times the data.
+\end{corollary}
+\begin{proof}
+$\Phi(z-\sqrt q)\ge p_0$ iff $z\ge\sqrt q+\Phi^{-1}(p_0)$, and $z=\sqrt n\mu_0/(\sigma\sqrt{\Kb})$.
+\end{proof}
+The factor-of-four scaling, $n\propto\mu_0^{-2}$, is specific to a fixed finite library. A class of laws with a bounded slope instead costs $\mu_0^{-3}$ or $\mu_0^{-4}$ in the exact formulas for the integrated-meter problem of the exploratory branch of this repository, which is one reason to prefer a finite library when one can be justified.
+
+\subsection{Library degree above the degree of the law}
+\begin{proposition}[Finite horizon]\label{prop:finite}
+(a) Suppose that outside $\Omega$, $|\mu(u)|\le C\,g(u)^{d_m}$ with $d_m<d$, and put $R_m=2C\sqrt n/(\sigma\sqrt q)$. Then $|z(u)|<\sqrt q$ at every such state with $g(u)>\cosh(\log R_m/(d-d_m))$, so the median horizon is finite at every $n$ and $\sigma$.\\
+(b) Along a ray $\{g\,e\}$ suppose $\mu(ge)$ has exact degree $d$ in $g$ with leading coefficient $\mu_d(e)$, and let $\kappa(e)=\varphi_{\rm top}(e)^\top[M^{-1}]_{\rm top}\varphi_{\rm top}(e)$, where $\varphi_{\rm top}$ holds the degree-$d$ monomials. Then $z(ge)\to\sqrt n\,\mu_d(e)/(\sigma\sqrt{\kappa(e)})$ as $g\to\infty$. If its absolute value exceeds $\sqrt q$, the law is decided far out along $e$ with probability above $\tfrac12$; if it is below $\sqrt q$ the median horizon along $e$ is finite.
+\end{proposition}
+\begin{proof}
+(a) $\Kb\ge T_d(g)^2\ge\rho^{2d}/4$ and $g\le\rho$, so $|z|\le2C\sqrt n\rho^{d_m}/(\sigma\rho^d)=\sqrt q\,R_m/\rho^{d-d_m}$, which is below $\sqrt q$ once $\rho>R_m^{1/(d-d_m)}$. Since $g=(\rho+1/\rho)/2=\cosh\log\rho$, this is the stated threshold. (b) $\mu(ge)/g^d\to\mu_d(e)$. Write $\varphi(ge)=D_g\varphi_e$ with $D_g$ scaling each degree-$k$ monomial by $g^k$; then $\Kb(ge)/g^{2d}\to\kappa(e)$. $\kappa(e)>0$ because $[M^{-1}]_{\rm top}$ is the inverse of a Schur complement of a positive definite matrix and $\varphi_{\rm top}(e)\ne0$ for $e\ne0$.
+\end{proof}
+The usual case here is a truth of degree 2 fitted with a library of degree 3 or 4, where every single-equation law has margin degree at most 2 and the horizon is finite. When the degrees are equal the horizon can be infinite, and whether it is depends on the top-degree signal-to-noise ratio in (b).
+
+\subsection{Libraries that are not of full degree}
+Let the library be a set $\mathcal M$ of monomials with top degree $d_{\mathcal M}$, and $d'$ the largest $k$ such that every monomial of degree at most $k$ is in $\mathcal M$. For a direction $e$ the line degree is $d_{\mathcal M}(e)=\max\{|\beta|:\beta\in\mathcal M,\ e^\beta\ne0\}$.
+\begin{proposition}[Line degree]\label{prop:line}
+Let $\mathcal M$ be downward closed. (a) $\Kb_{\mathcal M}\le\Kb_{\mathcal L}$ at every state for any library $\mathcal L\supseteq\mathcal M$ on the same data. (b) For $u=ge$ with $g\ge1$, $\Kb_{\mathcal M}(u)\le N_{\mathcal M}^2\,T_{d_{\mathcal M}(e)}(g)^2$. (c) For $g(u)\ge1$, $\Kb_{\mathcal M}(u)\ge\max\big(T_{d'}(g)^2,\ \max_{\beta\in\mathcal M}(u^\beta)^2/\max_\Omega(x^\beta)^2\big)$.
+\end{proposition}
+\begin{proof}
+(a) is Lemma~\ref{lem:extremal}, a maximum over a larger set. (b) is the upper side of Theorem~\ref{thm:band} on the line through $e$: every $q$ in the span restricts there to a polynomial of degree at most $d_{\mathcal M}(e)$, because higher terms carry a factor $e^\beta=0$. (c) is Lemma~\ref{lem:extremal} with the test polynomials $T_{d'}(\ell^*)$ and $x^\beta/\max_\Omega|x^\beta|$, both with $\|\cdot\|_n\le1$ on data in $\Omega$.
+\end{proof}
+For the degree-2 library without $x^2$ (called A-mis below), $d_{\mathcal M}=2$ and $d'=1$, and on the prey axis $e=(1,0)$ the line degree is 1 because $y^2$ and $xy$ vanish there. The half-width of the prey equation grows like $g$ along that axis, and there the true prey equation has an $x^2$ term the library cannot represent.
+
+\begin{example}[Chebyshev nodes]
+For $n$ data states at Chebyshev nodes on $[-1,1]$, $\Kb(t)=1+2\sum_{k=1}^dT_k(t)^2$ exactly and $N^2=2d+1$, reached at $t=\pm1$. The median horizon solves $1+2\sum_kT_k(g)^2=R^2$ and the bracket of Corollary~\ref{cor:radius} is $[T_d^{-1}(R/\sqrt{2d+1}),\,T_d^{-1}(R)]$.
+\end{example}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_theory.png}
+\caption{The horizon theory for data at Chebyshev nodes. (a) $\Kb(g)$ (lines) inside the band $[T_d^2,(2d+1)T_d^2]$ (shaded), $d=2,3,4$. (b) Exact zone probabilities against the normalised margin $z$ for $q=\chi^2_{6,0.95}$; the vertical lines mark $\pm\sqrt q$, where a zone has probability $\tfrac12$. (c) Median horizon bracket $[T_d^{-1}(R/\sqrt{2d+1}),T_d^{-1}(R)]$ against $n$ for $\mu_0=0.3$, $\sigma=0.05$, with $q=\chi^2_{d+1,0.95}$.}\label{fig:theory}
+\end{figure}
+
+\subsection{Numerical checks of every statement}\label{sec:checks}
+Each lemma, theorem and proposition above has a numerical check in \texttt{tools/check\_law\_horizon.py}, with its statement, setup and pass rule committed before its first run (seed 20261127). All seven checks passed, and so did the one addendum (H4b).
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{3.1cm}p{9.6cm}@{}}
+\toprule
+statement & result\\
+\midrule
+Lemma~\ref{lem:extremal} & largest random ratio $0.865$ (bound 1); attainment error $3\times10^{-15}$\\
+Lemma~\ref{lem:growth} & LP value / $T_d(g)$ between $1.000$ and $1.007$ over disk and square, $d=1,\dots,5$\\
+Theorems~\ref{thm:band}, \ref{thm:projected} & 0 chain violations at $d=2,3,4$; $N^2=18.1,40.5,87.0$ against $p=6,10,15$; median $\Kb/$projected bound $1.11,1.22,1.37$; median $\Kb/T_d$ bound $2.38,2.61,2.94$; one-dimensional equality to $10^{-14}$\\
+Theorem~\ref{thm:prob} & 9 points with $z\in[0.77,3.75]$ and 9 with $z\in[-3.83,-0.75]$ (40{,}000 replicates each); worst deviation $0.31$ and $0.35$ of the allowed band\\
+Corollary~\ref{cor:radius} & Chebyshev-node formula exact; $g_{\rm med}$ inside the bracket in 18 of 18 cases\\
+Proposition~\ref{prop:finite} & $d=1$: limit $z=100.0$, relative error $4\times10^{-5}$ at $t=10^4$; $d=2$: bound radius $70.8$, actual crossing $18.3$; $d=3$: $5.71$ and $3.13$\\
+Proposition~\ref{prop:line} & monotone in the library; line-degree bound holds on the prey axis while the full library exceeds it at 400 of 400 points; lower bound holds\\
+\bottomrule
+\end{tabular}
+\caption{Numerical checks of Section~\ref{sec:horizon}. For Corollary~\ref{cor:radius}, going from $n=50$ to $800$ at $d=2$, $\mu_0=0.3$ moves the horizon from $2.39$ to $4.67$, a factor $1.95$ against the asymptotic $16^{1/4}=2$.}
+\end{table}
+The test of Theorem~\ref{thm:prob} first covered only $z>0$ (9 usable points among 20 drawn); the addendum repeated it with the truth negated so that $z<0$ and passed the same rule. The radius of Proposition~\ref{prop:finite}(a) is safe but loose (3.9 times the actual crossing at $d=2$, 1.8 times at $d=3$); it answers the existence question and is not a predictor. For uniform data in a disk $N^2$ is three to six times $p$, so after Theorem~\ref{thm:projected} the upper side, not the lower, is the wider part of the bracket.
+
+
+\section{A calibrated set when the states are noisy}\label{sec:estimation}
+
+Theorem~\ref{thm:prob} assumes exact regressors. Real and simulated trajectories give noisy states, and the library is evaluated on smoothed noisy states. This section describes the set used in the experiments; where it is exact and where it is only calibrated is stated in Section~\ref{sec:calibration}.
+
+\paragraph{Plain set (GLS with filter covariance).} States are observed as $X=x+e$ with $e_k$ independent Gaussian of standard deviation $\sigma_k$. Smoothed states and derivatives come from Savitzky--Golay matrices $H$ and $D$ \cite{SG64} (window 21 as the default), interior rows only. Linearising the residual $\dot X_j-f_j(X_s)$ in $e$ gives $\sum_kB_{jk}e_k$ with $B_{jk}=\delta_{jk}D-\mathrm{diag}(J_{jk})H$, where $J$ is the Jacobian of the least-squares fit at the smoothed states. All equations are stacked, the covariance is $B\,\mathrm{diag}(\sigma^2)B^\top$, and the fit is generalised least squares after Cholesky whitening, one feasible step. The confidence set is $r(\xi)-r(\hat\xi)\le\chi^2_{q,0.95}$ with $q$ the rank of the whitened design. It is simultaneous over every law and every state. The noise level $\sigma_k$ is estimated from the smoothing residuals with the exact hat-matrix correction.
+
+\paragraph{Corrected-score set.} Noise in the regressors biases $\hat\xi$ by an amount that grows like $\sqrt n$ at a fixed noise level. The smoothed state carries noise $u=He$ of variance $v_{tk}=\sigma_k^2\sum_lH_{tl}^2$. For probabilists' Hermite polynomials $\mathrm{He}_m(\cdot;v)$ with variance $v$, $E[\mathrm{He}_m(x+u;v)]=x^m$. The corrected Gram matrix and cross term are
+\[
+\tilde G[\alpha,\beta]=\sum_t\prod_k\mathrm{He}_{\alpha_k+\beta_k}(X_{s,tk};v_{tk}),\qquad \tilde b[\alpha,j]=\sum_t\prod_k\mathrm{He}_{\alpha_k}(X_{s,tk};v_{tk})\,\dot X_{tj},
+\]
+whose expectations equal the noise-free values, because on interior rows of a symmetric window $\sum_lH_{tl}D_{tl}=0$ and so $(He)_t$ and $(De)_t$ are independent. The \emph{reliability} of a direction is the generalised eigenvalue of $\tilde G$ against the plain Gram matrix; directions with reliability at most $10^{-6}$ are unidentified, and a law that depends on them gets infinite width. The estimate $\tilde\xi$ solves $\tilde G\xi=\tilde b$ on the identified directions, the covariance is a first-order sandwich, and the set is the Wald ellipsoid $(\xi-\tilde\xi)^\top V^{-1}(\xi-\tilde\xi)\le\chi^2_{\mathrm{rank},0.95}$. Zones, sample checks and region certificates use the same code as for the plain set. Gaussian noise and a symmetric window are needed; both hold by construction on the simulated systems and are assumptions on the real series (corrected-score estimators for errors-in-variables models go back to \cite{Nak90}).
+
+\section{Evidence}\label{sec:experiments}
+
+\subsection{Systems, models and laws}
+The simulated systems are a logistic predator--prey model (A), an SIR model with varying total population (B), A fitted with a library missing the $x^2$ term (A-mis), a Holling type II predator--prey model whose truth is not polynomial (H; $a=h=1$, $b=0.8$, $d=0.4$, $K=4$) \cite{Hol59}, and a four-state SEIR model (E4). The real series are hare--lynx pelt records 1845--1935 (R; tsibbledata 0.4.1 \cite{tsibbledata}) and COVID-19 confirmed, recovered and deaths counts for ten countries from the JHU CSSE files \cite{DDG20}, windowed to end on 2021-08-04 when the recovered series stops being updated. Models come from sequentially thresholded least squares over polynomial libraries. A model is \emph{accuracy-equivalent} if its held-out error is within 10\% of the best candidate. Laws are polynomial sign conditions linear in the coefficients: positivity, a trapping region, $S'\le0$, $R'\ge0$, and conservation of the SIR total. Noise levels are 0.5\%, 2\% (primary) and 5\%.
+
+\subsection{Good fits break laws}\label{sec:gap}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{2.5cm}p{10.2cm}@{}}
+\toprule
+unit & result\\
+\midrule
+pilot (45 cells, 5{,}553 candidates) & 42--82\% of accuracy-equivalent models break a law; 93--100\% with the A-mis library. The checker disagreed with an independent oracle 0 times in 14{,}212 cross-checks\\
+0B (H, truth outside the library) & $3365/3456=0.974$ of equivalent models break a law\\
+0R (hare--lynx) & the selected model breaks hare positivity and the trapping law; 45 of 47 equivalent models break a law\\
+0E (COVID, 10 countries) & the selected model breaks a law in 10 of 10 countries; 35 of 35 equivalent candidates do\\
+\bottomrule
+\end{tabular}
+\caption{How often a model that predicts as well as the best one breaks a law (Figure~\ref{fig:gap}).}
+\end{table}
+\begin{figure}[t]
+\centering\includegraphics[width=0.95\textwidth]{fig4_gap.png}
+\caption{Pilot. (a) Share of accuracy-equivalent models that break a law, by noise level, for all candidates (circles) and for parsimonious ones with at most $k_{\rm true}+4$ terms (squares). (b) The share rises with the number of terms beyond the true model.}\label{fig:gap}
+\end{figure}
+Violations rise with noise and with the number of terms. Two caveats belong next to these numbers. In the well-specified testbeds the Akaike criterion already ranks violators well (AUROC 0.966), and 200 random points catch 97.6\% of violations; on systems of two to four variables a dense grid or random sampling also finds and repairs the violations that occur naturally. And the real-series fits are poor: the validation error is above one training standard deviation in 8 of 10 countries. So the gap is a statement about what a model that fits may still violate, and the question that remains is \emph{where}. The next sections answer it.
+
+\subsection{Zones on simulated systems}\label{sec:zonesresults}
+Table~\ref{tab:F0} gives the zone shares under the Rashomon set (a factor 1.21 on the residual sum of squares), averaged over seeds and laws, for the stored fits of every system at 2\% noise, with five seeds each (Figure~\ref{fig:F0}).
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+system & degree & certified & refuted & undecided\\
+\midrule
+A & 2 / 3 / 4 & 0.333 / 0 / 0 & 0 / 0 / 0 & 0.667 / 1 / 1\\
+A-mis & 3 / 4 & 0.186 / 0 & 0 / 0 & 0.814 / 1\\
+B (SIR) & 2 / 3 & 0.243 / 0.065 & 0 / 0 & 0.757 / 0.935\\
+H (Holling truth) & 2 / 3 / 4 & 0.398 / 0 / 0 & 0.353 / 0.047 / 0 & 0.249 / 0.953 / 1\\
+E4 (SEIR) & 2 / 3 & 0.010 / 0.001 & 0 / 0 & 0.990 / 0.999\\
+hare--lynx & 2 / 3 / 4 & 0 / 0 / 0 & 0 / 0 / 0 & 1 / 1 / 1\\
+COVID, on $S+I+R=1$ & 2 / 3 & 0.076 / 0.032 & 0.013 / 0.013 & 0.911 / 0.955\\
+\bottomrule
+\end{tabular}
+\caption{Zone shares of the law domains under the Rashomon set (F0).}\label{tab:F0}
+\end{table}
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_F0_zones.png}
+\caption{Law zones. (a--d) Half-width of $x'$ over all equally good fits (grey scale, $\log_{10}$) with the training data in black; the boundary of each law's domain is coloured by zone (blue certified, orange refuted, grey undecided). (e) Share of each law domain in each zone at the lowest library degree. (f) Certified share over the whole domain and near the data.}\label{fig:F0}
+\end{figure}
+\begin{enumerate}
+\item \textbf{The data decide near where they were taken.} The certified share near the data (within 0.25 state standard deviations of a training point) against the whole domain is 0.58 against 0.17 for SIR and 0.26 against 0.005 for SEIR.
+\item \textbf{A larger library decides less.} On A the certified share is 0.333, 0, 0 at degrees 2, 3, 4. The trapping law A2 is certified everywhere at degree 2 in all five seeds and undecided everywhere at degrees 3 and 4. This is the growth of $T_d$ in Section~\ref{sec:horizon} seen on data.
+\item \textbf{A refuted zone appears only when the library is wrong.} H at degree 2 has a refuted share of 0.353 (0.76 on the prey-positivity face), and COVID on the plane has 0.013. A, B and E4, whose truth is in the library, show 0 at every degree, as Proposition~\ref{prop:zones} requires. A-mis also shows 0, so the absence of a refuted zone does not show a library is right.
+\item \textbf{Laws that hold with zero margin are almost never certified.} On a face such as $x=0$ the true $x'$ is exactly 0, so certification needs $h<\mathrm{tol}$ there. In A, positivity on the faces (A1x, A1y) is undecided on 100\% of its faces at every degree. These are the laws a model's form can enforce and the data cannot.
+\item \textbf{Which laws structure enforces.} Writing $x'=x\,h(x,y)$ removes every positivity violation in the sampled models (80 of 80 and 47 of 47), and the SIR conservation laws follow from defining $S'=-I'-R'$. The non-structural laws (trapping, $S'\le0$, $R'\ge0$) need a check. Structure alone can lower satisfaction of a law it does not contain: the trapping law on H holds in 0.87 of pool models and in $28/80=0.35$ after structure only.
+\item \textbf{COVID fractions lie on a plane.} $S+I+R=1$ exactly, so the library matrix has rank 6 of 10 at degree 2, every multiple of $1-S-I-R$ is invisible, and every law point off the plane has infinite width. I restrict COVID law domains to the plane.
+\end{enumerate}
+
+\subsection{Calibration of the confidence set}\label{sec:calibration}
+Coverage is the share of 100 seeds in which the true coefficients lie in the 95\% set, with estimated noise. Table~\ref{tab:calib} compares the plain set (0F) with the corrected-score set (0G) at 2\% noise (Figure~\ref{fig:0F} shows the plain-set results).
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+system & degree & plain set (0F) & corrected set (0G)\\
+\midrule
+A & 2 / 3 / 4 & 95 / 96 / 94 & 90 / 95 / 95\\
+B & 2 / 3 & 93 / 92 & 97 / 97\\
+E4 & 2 / 3 & 0 / 0 & \textbf{95} / 2\\
+\bottomrule
+\end{tabular}
+\caption{Coverage out of 100 at 2\% noise. Pass rule: at least 90 per cell. E4 at degree 3 is a failure that I predicted before the run.}\label{tab:calib}
+\end{table}
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_0F.png}
+\caption{Plain-set results (0F). (a) $(r(\mathrm{true})-r(\mathrm{fit}))/q$ per seed, equal to 1 for an exact $\chi^2$; coverage above each column. (b) Certified share of the law domains under the Rashomon set (R) and the confidence set (C) at 2\% noise. (c) Trajectories added until a law is settled, per seed and arm; 31 means not settled by the cap of 30.}\label{fig:0F}
+\end{figure}
+\begin{itemize}
+\item The plain set calibrates on A and B, where the median of the statistic is 0.91--0.99 and 1.01--1.02 against 1 for an exact $\chi^2$. It fails completely on E4: the median statistic is 3.9 at degree 2 and 286 at degree 3. This is the errors-in-variables bias of Section~\ref{sec:estimation}, not the covariance (with the true Jacobian the statistic is still 2.8 and 4.2 in development runs).
+\item The corrected set brings E4 at degree 2 to 95 of 100 (median statistic 0.97; 94 of 100 with the true $\sigma$) without loss on A and B. At degree 3 on four states it still fails (2 of 100): in 66 of 100 seeds at least one direction has reliability at most 0, and the first-order covariance is far from the observed variance (about five times in development). A degree-3 library on four states asks for degree-6 moments the data cannot correct.
+\item The confidence set decides much more than the Rashomon set. The mean certified share at 2\% is $0.38$ against $0.11$ for A, $0.80$ against $0.14$ for B and $0.23$ against $0.005$ for E4 (E4 not calibrated under the plain set). The corrected set certifies less than the plain set everywhere: A $0.609/0.371/0.011$ against $0.699/0.429/0.026$, B $0.894/0.489$ against $0.953/0.641$, E4 $0.265/0.002$ against $0.409/0.054$. For E4 the plain set was centred on a biased estimate, so its certified zones were not backed by anything.
+\end{itemize}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+system, degree & & 0.5\% noise & 5\% noise\\
+\midrule
+E4, 2 & corrected (plain) & 93 (74) & 85 (0)\\
+E4, 3 & corrected (plain) & 38 (0) & 7 (0)\\
+A, 2 / 3 / 4 & corrected (plain) & 82 / 86 / 89 (75 / 73 / 79) & 92 / 97 / 94 (94 / 97 / 92)\\
+B, 2 / 3 & corrected (plain) & 98 / 96 (98 / 97) & 96 / 98 (92 / 81)\\
+\bottomrule
+\end{tabular}
+\caption{Coverage out of 100 at the other noise levels.}
+\end{table}
+At 0.5\% noise A still under-covers under both sets. Protocol 0H tested the cause, the deterministic bias of the smoothing filter, which stays fixed while the set shrinks with the noise: its size relative to the set grows about twelve-fold between 2\% and 0.5\% (median noncentrality 1.95 against 0.16 at degree 2). Removing the bias with an oracle brings coverage to 97, 97, 99 at degrees 2, 3, 4 (base 81, 86, 93). A narrower window (15 against 21) gives 92--96 at 0.5\% and costs nothing at 2\%, but I saw this result first and do not adopt it as a default. Probability wording is therefore used for A, B and E4 at degree 2, at 2\% noise, and not for any system at 0.5\%.
+
+\subsection{Certificates and sampled models}
+No model sampled on the boundary of the set contradicts a zone map: 0 contradictions in 780 system--degree--law checks of 200 models each, under both sets. Region certificates (Proposition~\ref{prop:region}) were attempted wherever a grid said a law holds everywhere: 93 of 93 were verified exactly under the plain set (A2 at degrees 2 and 3; B1I, B1R and B2R at degree 2), and 63 of 63 under the corrected set (A2 at degree 2 in 20 seeds and at degree 3 in 15; B1I at degree 2 in 20; B1R and B2R in 4 each). These are statements that every model in the 95\% set obeys the law on the whole domain. On COVID at degree 3 the exact check found counterexamples the grid had missed: both attempted certificates under the plain set (Iran and Ukraine, B1R) and all four under the corrected set. Region certificates at degree 2 verified B1I in 7 countries, B1R in 5 and B1S in 2 under the corrected set.
+
+\subsection{The horizon on 680{,}000 rays}\label{sec:horizonexp}
+For A, B, H and E4 at every degree, with 20 seeds each, I checked Theorem~\ref{thm:band} on random rays (200 directions at each of the gauges 1.25, 1.5, 2, 3, 4, per system, degree, seed and law) on the plain stacked set (an errors-in-variables set, where Theorem~\ref{thm:prob} is not exact but the band argument is). Both lower bounds, the eigenvalue bound and the exact test-polynomial bound, and the upper bound held at all 680{,}000 points. Theorem~\ref{thm:projected}, added afterwards and evaluated on the same rays (post hoc), also holds at all 680{,}000.
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+system, degree & censored share, $T_d(\ell)\to$ projected & $\log(g_{\rm lower}/g_{\rm true})$, $T_d(\ell)$ & projected\\
+\midrule
+A, 2 / 3 / 4 & 0.889\,/\,0.752\,/\,0.530 $\to$ 0.725\,/\,0.567\,/\,0.002 & 0.035\,/\,0.154\,/\,0.697 & 0.009\,/\,0.072\,/\,0.175\\
+B, 2 / 3 & 0.897\,/\,0.673 $\to$ 0.801\,/\,0.249 & 0.213\,/\,0.847 & 0.063\,/\,0.460\\
+H, 2 / 3 / 4 & 0.869\,/\,0.822\,/\,0.552 $\to$ 0.717\,/\,0.641\,/\,0.384 & 0.015\,/\,0.065\,/\,0.131 & 0.005\,/\,0.019\,/\,0.048\\
+E4, 2 / 3 & 0.844\,/\,0.808 $\to$ 0.710\,/\,0.621 & 0.676\,/\,0.626 & 0.404\,/\,0.266\\
+\bottomrule
+\end{tabular}
+\caption{Share of rays whose bracket stays open by gauge 8, and the median log gap between the lower bound's crossing and the true crossing, for the $T_d(\ell)$ bound and the projected bound.}
+\end{table}
+The projected bound replaces the $T_d(\ell)$ bound as the lower side of the band: where a bracket closes, its crossing moves 2 to 4 times closer to the true crossing in log gauge. My advance prediction that it would halve the censored share in every cell held in only 2 of 10; in many rays $|m|$ stays above even the exact $h$ out to gauge 8, and then no lower bound can close the bracket. As a predictor, the bracket gives a guaranteed decided radius and not a guaranteed undecided one.
+
+\subsection{Two real series}\label{sec:real}
+Zones on real series are statements about the set, not about the true system: the iid Gaussian noise model is doubtful for reported counts and the library is surely wrong.
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+series, set & degree & certified & refuted & undecided\\
+\midrule
+hare--lynx, plain & 2 / 3 / 4 & 0.20 / 0 / 0.04 & 0.18 / 0.03 / 0.01 & 0.62 / 0.97 / 0.95\\
+hare--lynx, corrected & 2 / 3 / 4 & 0 & 0 & 1\\
+COVID median of 10, plain & 2 / 3 & 0.54 / 0.13 & 0.25 / 0.09 & 0.19 / 0.67\\
+COVID median of 10, corrected & 2 & --- & 0.153 & 0.377\\
+\bottomrule
+\end{tabular}
+\caption{Zone shares on the real series, mean over laws (hare--lynx) or median over countries (COVID). Corrected-set certified shares for COVID are not tabulated here.}
+\end{table}
+\textbf{Hare--lynx.} Under the corrected set every law is undecided on its whole domain at every degree. The refutation of hare positivity and of the trapping law that the plain set gave depended on treating the noisy pelt counts as exact regressors, and I withdraw it as a probability statement. At degree 2 the lowest reliability is 0.32, and at degrees 3 and 4 some directions have reliability at most 0 and every law has infinite width. The result that equivalent models break laws is about the fitted models and is unaffected: 45 of 47 break a law, and they do so at states with no data (the positivity witnesses lie on the faces of the state box, the smallest observed values being 0.03 and 0.11).
+
+\textbf{COVID-19.} At degree 2 the plain set refutes a median 0.25 of the law domain (0.10 for Turkey to 0.57 for Russia); the corrected set refutes 0.153, and the refutation survives in most countries (Bangladesh 0.34, Iran 0.38, Russia 0.23, Iraq 0.18) and vanishes in Chile and Turkey. My prediction that the corrected set would still refute at least 0.10 held, so the conflict between the data and a degree-2 library is not only an effect of noise in the regressors. It is smaller than the plain set said. The data lie in a corner of the simplex ($I\le0.0154$, $S\ge0.89$), the fits are poor, and the panel is ten correlated series from one pandemic with 35 equivalent candidates in total. Of 29 stored witnesses from the real fits, 28 lie in the undecided zone and 1 in the refuted zone under the Rashomon set; none is certified.
+
+\subsection{A closure for 2D Navier--Stokes}
+For a Fourier--Galerkin truncation of 2D Navier--Stokes at $K=1,2,3$ (8, 24, 48 resolved modes) with a fitted linear closure, the truncated advection does no work on the resolved energy (worst relative rate $5.8\times10^{-16}$), so any energy change comes from viscosity or the closure. No fitted linear closure is energy-stable at any $K$ ($\lambda_{\max}=0.359,1.24,5.02$ with 5, 14, 29 positive eigenvalues), because the forcing sits outside every truncation. Applying Section~\ref{sec:zones} to the closure coefficients, the law ``the closure removes resolved energy'' is refuted at 100\% of the observed states at $K=3$ and 75\% at $K=2$, and undecided at almost every random state on the energy shell (0.998 and 0.996). At $K=1$ only 25\% of the observed states are refuted; I had predicted at least half, and the prediction failed because the linear closure explains only 46\% of the flux variance with 8 modes. No region certificate is possible at any $K$ because the best-fit closure already breaks the law. The correct statement for this truncation is not that the closure dissipates, but that the data show the unresolved scales feeding the resolved ones wherever the flow goes, and are silent elsewhere. This is one run, one seed, 2D, linear closures, and the snapshots are serially correlated (Newey--West), so the probability wording is nominal.
+
+\subsection{Measurement design}\label{sec:design}
+Proposition~\ref{prop:update} makes the effect of any new trajectory on a zone map cheap to evaluate. I tested a greedy design that chooses the next trajectory's initial condition to minimise the undecided share of a law's target set, against random starts, space-filling starts and D-optimal starts, with a cap of 30 trajectories.
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+law & start undecided & law design & D-optimal & random & space-filling\\
+\midrule
+A2 (degree 4) & 1.0 & 2 (1) & 2 (3) & 4 (0) & 4 (0)\\
+B2S (degree 3) & 0.12 & 1 & 1 & 1 & 1\\
+B2R (degree 3) & 0.39 & 1 & 1 & 1 & 1.5\\
+E2S (degree 3) & 0.95 & 7 & 7 & 9 & 8\\
+E2R (degree 3) & 1.0 & 16 (1) & 22.5 (0) & 31 (14) & 31 (12)\\
+\bottomrule
+\end{tabular}
+\caption{Median trajectories added until the undecided share of the target set is below 1/20 (number of seeds that hit the cap in brackets; 31 means not settled).}
+\end{table}
+The pre-registered rule failed: the pooled median ratio random/law-design is 1.42 (bootstrap lower end 1.17) against a required 2, because the 40 SIR pairs are settled by one trajectory under every arm. Where one trajectory is not enough, law design needed fewer: on A2 the ratio is 1.58, on E4 1.52, and on E2R 16 against 31 (censored) with D-optimal at 22.5. These are post hoc subsets and do not change the gate. What can be said is that on the two laws whose target started fully undecided, choosing starts for the law roughly halved the trajectories needed against random starts, and it never needed more than D-optimal on median.
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{What the theory gives}
+\begin{enumerate}
+\item \textbf{An audit for any learned polynomial model.} For a given library, data set and law, the zone map says in closed form at which states the data decide the law. Held-out error cannot say that. Where a law is certified on a whole domain, the certificate is exact.
+\item \textbf{A detector of the wrong library.} A refuted zone means no model in the class fits the data and obeys the law, and it appeared only for the two systems whose truth was outside the library (Holling, and COVID on the plane).
+\item \textbf{A rule for how far data reach.} The horizon of a degree-$d$ law grows like $(n/\sigma^2)^{1/2d}$, so at degree 3 four times the data extends it by 26\%, and halving a law's margin costs four times the data. These are numbers to plan an experiment with.
+\item \textbf{A division of labour between form and data.} Laws with zero margin on a face (positivity, conservation) cannot be certified by data and are cheap to build into the model's form; laws with positive margin (trapping, monotonicity) are the ones the data can decide, and where they cannot, a check or a new measurement is needed.
+\end{enumerate}
+
+\subsection{Scope and limits}
+The statements are exact under their assumptions, and the assumptions matter.
+\begin{itemize}
+\item Theorem~\ref{thm:prob} and its corollaries need exact regressors and Gaussian noise. With noisy states the set is estimated; it is calibrated at 2\% noise for A, B and E4 at degree 2 and not at degree 3 on four states, nor at 0.5\% for A under the standard window.
+\item The horizon bracket is a bracket. The lower side is limited by $N^2\ge p$ (a factor of three to six above $p$ for uniform data in a disk), and it does not predict a guaranteed undecided radius. The bound of Proposition~\ref{prop:finite}(a) is loose by a factor 1.8--3.9 in the cases tested.
+\item The systems have at most four states and polynomial libraries. The scaling of the zone computation to many states, where the Bernstein check needs more variables or sum-of-squares, is untested.
+\item The real-series evidence is limited. The hare--lynx records decide nothing under the corrected set, and COVID is ten correlated series with poor fits and a data corner on the simplex.
+\item The design result is a description of the runs, not a passed test.
+\item Several pre-registered rules failed and are in Appendix~\ref{app:gates}: ordinary metrics already ranked violators in the pilot, two checks of the earlier repair method (an exact counterexample loop was not needed on systems of up to four states, and repair cost accuracy on COVID), one check of whether natural violations are narrow, the plain-set calibration on E4, and the design gate.
+\item My literature check is partial. The closest work is in control theory (data informativity and set-membership certification of polynomial systems), and I have not verified how much of the zone map and the horizon scaling it already contains.
+\end{itemize}
+
+\subsection{Next steps}
+Calibrating a corrected set at degree 3 on four or more states; non-Gaussian and correlated noise for reported counts; the exact solver on systems with five or more states; and applying the zone map to a physical dataset where an extra measurement can be made to settle an undecided law.
+
+\appendix
+\section{Pre-registered rules and outcomes}\label{app:gates}
+Protocols are in \texttt{docs/protocol\_*.md} of the repository. Hashes are the commit at which the protocol was frozen (and, where different, the commit of the run).
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{@{}p{1.5cm}p{2.6cm}p{6.6cm}p{1.6cm}@{}}
+\toprule
+unit & frozen & rule and value & result\\
+\midrule
+pilot & addenda A--C & G1: 42--82\% of equivalent models break a law ($\ge20\%$ in $\ge3$ of 6 groups) & pass\\
+ & & G2b: best ordinary metric AUROC 0.966 (threshold $\le0.70$) & fail\\
+ & & G3: 99.51\% replayed, 0 disagreements in 14{,}212 & pass\\
+ & & G4: 99.25\% repaired at median error $\times0.9993$ & pass\\
+0A2 & f996151e & witness loop against structure and random counterexamples: outcome 3 (loop beats structure, barely beats random: 1 of 60) & as stated\\
+0B & 9f1cf045 & G-B1 0.974 & pass\\
+ & & G-B2 repairs 160/160 & pass\\
+ & & G-B3 natural violations narrow (0/3365) & fail\\
+0R & 0ad1896c, run fcfb358d & G-R1, G-R2 (45/47), G-R3 (repairs 47/47) & pass\\
+0E & 942d55e5 & G-E1 (10/10), G-E2 (35/35) & pass\\
+ & & G-E3 repair cost (median validation ratio 1.465) & fail\\
+0C & 2109feba & soft penalty on a dense grid verifies 320/320, same as the loop; 0/2871 accepted models fail 200{,}000-point sampling & loop not needed\\
+0D & 3cbcb2e9, run 3641866a & four states: fine grid 80/80, loop 69/80, R-D1 (loop advantage over a grid) & not supported\\
+0F & 01a24e87, addenda at 04350905 & G-F0: 0 contradictions in 780 checks & pass\\
+ & & G-F1: A and B coverage 92--96 & pass\\
+ & & G-F1: E4 coverage 0/100 & fail\\
+ & & G-F2: hare--lynx undecided 0.62 (predicted $\ge\tfrac12$) & held\\
+ & & G-F2: COVID median undecided 0.19 (predicted $\ge\tfrac12$) & did not hold\\
+ & & G-F3: band at 680{,}000/680{,}000 points & pass\\
+ & & G-F4: median ratio 1.42 (required 2) & fail\\
+T & c94c85d9, H4b at 9dbe3826 & seven checks of Section~\ref{sec:horizon}, plus H4b & 7/7 pass\\
+0G & 115fdf22 & G-G1: E4 degree 2 coverage 95/100 & pass\\
+ & & G-G2: A 90/95/95, B 97/97 & pass\\
+ & & G-G3: 0 contradictions & pass\\
+ & & R-G1: E4 degree 3 below 90 (2/100); R-G4: COVID refuted share $\ge0.10$ (0.153) & held\\
+0H & f86d577c & G-H1 oracle coverage 97/97/99; G-H2 base below 90; G-H3 bias ratio $\ge4$ (about 12) & pass\\
+R2 (post hoc) & 2c70484f & projected bound holds at 680{,}000/680{,}000; censoring halved in 2 of 10 cells (predicted all) & bound holds; prediction failed\\
+S1 & 46f63f2d & energy budget, advection work, exact test: all three gates & pass\\
+S1b & 7b87805d & 0 contradictions; refuted share at observed states: $K=3$ 1.000, $K=2$ 0.754 (held), $K=1$ 0.252 (predicted $\ge\tfrac12$) & $K=1$ failed\\
+\bottomrule
+\end{tabular}
+\caption{All pre-registered rules and their outcomes, with failed rules next to passed ones.}
+\end{table}
+
+\section{Reproducibility}\label{app:repro}
+Code, protocols, result tables and the frozen commits are in the public repository \texttt{SCeevee-6/good-fit-not-physical-law}. The identities used in Section~\ref{sec:zones} are checked by \texttt{tools/check\_lawmap\_math.py} (six checks, all pass), and the statements of Section~\ref{sec:horizon} by \texttt{tools/check\_law\_horizon.py} and \texttt{tools/check\_law\_horizon\_addendum.py}. Heavy runs were launched on Kaggle CPU kernels that fetch the frozen commit from the repository, with packages pinned (numpy 2.4.6, scipy 1.17.1, z3-solver 5.1.0.0, cvxpy 1.9.3, clarabel 0.11.1, sympy 1.14.0); \texttt{src/savgol\_np.py} is a NumPy copy of the Savitzky--Golay filter. Gate thresholds are compared as exact fractions. Raw data are in \texttt{data\_raw/}: the hare--lynx pelt records and the JHU CSSE files with SHA-256 hashes listed in \texttt{docs/protocol\_0E.md}. Figure~\ref{fig:theory} is produced by \texttt{paper/make\_theory\_fig.py}; the other figures by \texttt{src/figures.py} and the analysis scripts named in each result document.
+
+% TODO: check every reference below against its source before submission.
+\begin{thebibliography}{99}
+\bibitem{BPK16} S.~L.~Brunton, J.~L.~Proctor, J.~N.~Kutz, Discovering governing equations from data by sparse identification of nonlinear dynamical systems, \emph{Proc.\ Natl.\ Acad.\ Sci.\ USA} \textbf{113} (2016), 3932--3937.
+\bibitem{LB18} J.-C.~Loiseau, S.~L.~Brunton, Constrained sparse Galerkin regression, \emph{J.\ Fluid Mech.} \textbf{838} (2018), 42--67.
+\bibitem{K21} A.~A.~Kaptanoglu, J.~L.~Callaham, C.~J.~Hansen, A.~Y.~Aravkin, S.~L.~Brunton, Promoting global stability in data-driven models of quadratic nonlinear dynamics, \emph{Phys.\ Rev.\ Fluids} \textbf{6} (2021), 094401.
+\bibitem{CRG19} Y.-C.~Chang, N.~Roohi, S.~Gao, Neural Lyapunov control, \emph{Advances in Neural Information Processing Systems} \textbf{32} (2019).
+\bibitem{FFB22} U.~Fasel, J.~N.~Kutz, B.~W.~Brunton, S.~L.~Brunton, Ensemble-SINDy: robust sparse model discovery in the low-data, high-noise limit, with active learning and control, \emph{Proc.\ R.\ Soc.\ A} \textbf{478} (2022), 20210904.
+\bibitem{Hir22} S.~M.~Hirsh, D.~A.~Barajas-Solano, J.~N.~Kutz, Sparsifying priors for Bayesian uncertainty quantification in model discovery, \emph{R.\ Soc.\ Open Sci.} \textbf{9} (2022), 211823.
+\bibitem{Sem22} L.~Semenova, C.~Rudin, R.~Parr, On the existence of simpler machine learning models, \emph{Proc.\ ACM FAccT} (2022).
+\bibitem{vW22} H.~J.~van Waarde, M.~K.~Camlibel, M.~Mesbahi, From noisy data to feedback controllers: nonconservative design via a matrix S-lemma, \emph{IEEE Trans.\ Automat.\ Control} \textbf{67} (2022), 162--175.
+\bibitem{MA} T.~Martin, F.~Allg\"ower, arXiv:2008.03231.
+\bibitem{LP19} J.~B.~Lasserre, E.~Pauwels, The empirical Christoffel function with applications in data analysis, \emph{Adv.\ Comput.\ Math.} \textbf{45} (2019), 1439--1468.
+\bibitem{Riv90} T.~J.~Rivlin, \emph{Chebyshev Polynomials}, 2nd ed., Wiley, 1990.
+\bibitem{dMB08} L.~de Moura, N.~Bj{\o}rner, Z3: an efficient SMT solver, \emph{TACAS 2008}, LNCS 4963, 337--340.
+\bibitem{SG64} A.~Savitzky, M.~J.~E.~Golay, Smoothing and differentiation of data by simplified least squares procedures, \emph{Anal.\ Chem.} \textbf{36} (1964), 1627--1639.
+\bibitem{Nak90} T.~Nakamura, Corrected score function for errors-in-variables models: methodology and application to generalized linear models, \emph{Biometrika} \textbf{77} (1990), 127--137.
+\bibitem{Hol59} C.~S.~Holling, Some characteristics of simple types of predation and parasitism, \emph{Can.\ Entomol.} \textbf{91} (1959), 385--398.
+\bibitem{tsibbledata} M.~O'Hara-Wild, R.~Hyndman, E.~Wang, \emph{tsibbledata: Diverse Datasets for `tsibble'}, R package version 0.4.1.
+\bibitem{DDG20} E.~Dong, H.~Du, L.~Gardner, An interactive web-based dashboard to track COVID-19 in real time, \emph{Lancet Infect.\ Dis.} \textbf{20} (2020), 533--534.
+\end{thebibliography}
+\end{document}
