@@ -275,7 +275,7 @@ The simulated systems are a logistic predator--prey model (A), an SIR model with
 \subsection{Good fits break laws}\label{sec:gap}
 \begin{table}[h]
 \centering\small
-\begin{tabular}{@{}p{2.5cm}p{10.2cm}@{}}
+\begin{tabular}{@{}p{3.6cm}p{9.2cm}@{}}
 \toprule
 unit & result\\
 \midrule
@@ -453,10 +453,11 @@ The statements are exact under their assumptions, and the assumptions matter.
 \subsection{Next steps}
 Calibrating a corrected set at degree 3 on four or more states; non-Gaussian and correlated noise for reported counts; the exact solver on systems with five or more states; and applying the zone map to a physical dataset where an extra measurement can be made to settle an undecided law.
 
+\clearpage
 \appendix
 \section{Pre-registered rules and outcomes}\label{app:gates}
 Protocols are in \texttt{docs/protocol\_*.md} of the repository. Hashes are the commit at which the protocol was frozen (and, where different, the commit of the run).
-\begin{table}[h]
+\begin{table}[p]
 \centering\footnotesize
 \begin{tabular}{@{}p{1.5cm}p{2.6cm}p{6.6cm}p{1.6cm}@{}}
 \toprule
@@ -497,7 +498,7 @@ S1b & 7b87805d & 0 contradictions; refuted share at observed states: $K=3$ 1.000
 \end{table}
 
 \section{Reproducibility}\label{app:repro}
-Code, protocols, result tables and the frozen commits are in the public repository \texttt{SCeevee-6/good-fit-not-physical-law}. The identities used in Section~\ref{sec:zones} are checked by \texttt{tools/check\_lawmap\_math.py} (six checks, all pass), and the statements of Section~\ref{sec:horizon} by \texttt{tools/check\_law\_horizon.py} and \texttt{tools/check\_law\_horizon\_addendum.py}. Heavy runs were launched on Kaggle CPU kernels that fetch the frozen commit from the repository, with packages pinned (numpy 2.4.6, scipy 1.17.1, z3-solver 5.1.0.0, cvxpy 1.9.3, clarabel 0.11.1, sympy 1.14.0); \texttt{src/savgol\_np.py} is a NumPy copy of the Savitzky--Golay filter. Gate thresholds are compared as exact fractions. Raw data are in \texttt{data\_raw/}: the hare--lynx pelt records and the JHU CSSE files with SHA-256 hashes listed in \texttt{docs/protocol\_0E.md}. Figure~\ref{fig:theory} is produced by \texttt{paper/make\_theory\_fig.py}; the other figures by \texttt{src/figures.py} and the analysis scripts named in each result document.
+Code, protocols, result tables and the frozen commits are in the public repository \url{github.com/SCeevee-6/good-fit-not-physical-law}. The identities used in Section~\ref{sec:zones} are checked by \url{tools/check_lawmap_math.py} (six checks, all pass), and the statements of Section~\ref{sec:horizon} by \url{tools/check_law_horizon.py} and \url{tools/check_law_horizon_addendum.py}. Heavy runs were launched on Kaggle CPU kernels that fetch the frozen commit from the repository, with packages pinned (numpy 2.4.6, scipy 1.17.1, z3-solver 5.1.0.0, cvxpy 1.9.3, clarabel 0.11.1, sympy 1.14.0); \url{src/savgol_np.py} is a NumPy copy of the Savitzky--Golay filter. Gate thresholds are compared as exact fractions. Raw data are in \texttt{data\_raw/}: the hare--lynx pelt records and the JHU CSSE files with SHA-256 hashes listed in \url{docs/protocol_0E.md}. Figure~\ref{fig:theory} is produced by \url{paper/make_theory_fig.py}; the other figures by \url{src/figures.py} and the analysis scripts named in each result document.
 
 % TODO: check every reference below against its source before submission.
 \begin{thebibliography}{99}
