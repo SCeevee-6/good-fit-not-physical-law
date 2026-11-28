@@ -42,6 +42,10 @@ Systems: logistic predator-prey (A), SIR with varying population (B), A with the
 | 0F | confidence set over all equally good fits: calibration, exact region certificates, real series, horizon bound, measurement design | frozen 01a24e87, addenda 1-3 at 04350905 | Calibrated on 2- and 3-state systems (coverage 92-96% at 95%); **fails on the 4-state system** (0/100). 93/93 region certificates verified exactly. COVID at degree 2: a quarter of each law domain refuted. The horizon bound holds at 680,000/680,000 points but is one-sided. **Design gate fails** (median ratio 1.42, needed 2); law design roughly halves trajectories only where the law starts fully undecided | [gate_F](docs/gate_F_result.md) |
 | T | proofs for the horizon bound (item 7) and its open points | frozen c94c85d9, addendum 9dbe3826 | All 7 checks pass. Exact zone probabilities with the noise written in, a closed-form horizon bracket that grows like (n/sigma^2)^(1/2d), a finite horizon whenever the library degree is above the law's, and a projected lower bound that cuts the gap to the exact value from 2.4-2.9x to 1.1-1.4x | [law_horizon](docs/law_horizon.md) |
 | 0G | bias-corrected set for noisy states (corrected-score estimate) | frozen 115fdf22 | E4 at degree 2 now calibrated (95/100, was 0/100); no loss on A and B (90-97). **Degree 3 still fails** (2/100). Hare-lynx: every law undecided, so the 0F refutation does not survive. COVID degree 2 refuted share 0.15 (0F 0.25) | [gate_G](docs/gate_G_result.md) |
+| 0H | is A's under-coverage at 0.5 % noise smoothing bias? | frozen f86d577c | Yes. Removing the filter bias gives 97/97/99 covered (base 81/86/93). The bias grows about 12x relative to the set from 2 % to 0.5 %. A narrower filter (15) gives 92-96, not adopted | [gate_H](docs/gate_H_result.md) |
+| R2 | tighter lower bound on the 0F-3 horizon rays (post hoc) | frozen 2c70484f | Bound holds at 680,000/680,000 points and cuts the gap to the true horizon 2-4x. **Censoring prediction held in only 2 of 10 cells** | [horizon_posthoc](docs/horizon_posthoc.md) |
+| S1 | Navier-Stokes Galerkin closure, energy stability (protocol of 2026-11-08) | Addendum 1 at 46f63f2d | Gates pass (budget 2.4e-10). No linear closure is energy-stable at K = 1, 2, 3, as predicted: the subgrid scales are the only energy source for the resolved modes | [S1](docs/S1_result.md) |
+| S1b | where the data decide the closure's energy law | frozen 7b87805d | Dissipation refuted at 100 % of observed states at K = 3 (75 % K = 2; **25 % at K = 1, prediction failed**), undecided off the data | [gate_S1b](docs/gate_S1b_result.md) |
 
 ![Share of accuracy-equivalent models that break a law, by noise and by model size (pilot).](figures/fig4_gap.png)
 
@@ -74,7 +78,7 @@ Systems: logistic predator-prey (A), SIR with varying population (B), A with the
 - Synthetic systems have at most four states.
 - The horizon band (ROADMAP_v3 item 7) is now proved, along with exact zone probabilities under exact regressors. The closed-form radius is a bracket, not a point prediction, and it does not cover the errors-in-variables case (E4).
 - The exploratory branch adds mathematical theorems about law identifiability and measurement limits. They do not yet constitute a general theorem for all physical systems, and the original law-zone research remains open.
-- The 0F confidence set loses calibration when noise in the regressors dominates. The corrected set (0G) fixes this for the 4-state system at degree 2, but not at degree 3, and not for A at 0.5 % noise.
+- The 0F confidence set loses calibration when noise in the regressors dominates. The corrected set (0G) fixes this for the 4-state system at degree 2, but not at degree 3. A at 0.5 % noise fails for a different reason, smoothing bias (0H).
 
 ## Layout
 

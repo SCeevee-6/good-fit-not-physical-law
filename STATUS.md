@@ -33,12 +33,15 @@
 - 0F done (`docs/gate_F_result.md`, ROADMAP_v3 Addendum 2): G-F0 pass, G-F1 pass on A and B, fail on E4, G-F2 hare-lynx held, COVID did not, G-F3 pass, G-F4 fail.
 - T done (`docs/law_horizon.md`, ROADMAP_v3 Addendum 3): item 7 proved, (i)-(iii) settled, a projected lower bound added; 7/7 checks pass plus addendum H4b (frozen c94c85d9, H4b 9dbe3826).
 - 0G done (`docs/gate_G_result.md`, ROADMAP_v3 Addendum 4): corrected-score set, frozen 115fdf22. G-G1 pass (E4 degree 2 95/100), G-G2 pass, G-G3 pass; E4 degree 3 still fails (2/100); hare-lynx refutation withdrawn, COVID degree 2 refuted share 0.153.
+- Side tracks (ROADMAP_v3 Addendum 5): 0H, R2, circuit example, read-budget note, S1 and S1b done. E5 run 2 in progress on Kaggle (modes E5C and E5D200-204 to E5D215-219, commit 2e9c42cf).
 - Next: figures and write-up from Jan 4. Results freeze 2027-01-03. Finish target 2027-01-15, freeze 2027-01-03.
 - README rewritten as a summary of every unit and its outcome.
 
 ## Resume
 - Law-map checks: `python tools/check_lawmap_math.py` (about 20 s).
 - Horizon checks: `python tools/check_law_horizon.py` (about 80 s), then `python tools/check_law_horizon_addendum.py` with `tools` on PYTHONPATH.
+- E5 on Kaggle: `python tools/kaggle_launch.py push E5C|E5D<lo>-<hi> <commit> <user>`; job files land in the output folder as 0E5_jobs/. Then `python src/analyze_0E5.py` and `python tools/reliability_table.py`.
+- In a sandbox kernel without proxy variables, run the Kaggle CLI from an environment that has them (ceg-ode), calling the python env's interpreter.
 - 0G on Kaggle: `python tools/kaggle_launch.py push G <commit> <user>` (Kaggle CLI is in the sandbox `python` env), then `status G` and `fetch G`. Unzip 0G.zip into the repo, then `python src/analyze_0G.py`. About 55 min on 4 CPUs. Local pipeline test: `OG_QUICK=1` (the local multiprocessing pool is blocked, so call `run_0G._worker` in-process).
 - 0F on Kaggle: `python tools/kaggle_launch.py push F|F3|F4 <commit> <user>`, then `status` and `fetch` with the same mode. Unzip 0F.zip into the repo, then `python src/analyze_0F.py`. Times: calib + real 3.1 h, horizon 2.6 h, design 9.9 h.
 - F0: `python src/run_F0.py 5` (about 13 min locally), `python src/run_F0_plane.py`, `python src/analyze_F0.py`.

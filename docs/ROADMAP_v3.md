@@ -161,3 +161,14 @@ Left before the 2027-01-03 freeze: the optional bias-corrected E4 unit, then fig
 - Real series: hare-lynx becomes fully undecided, so the 0F refutation there does not survive. COVID at degree 2 keeps a smaller refuted zone (median 0.153 from 0.247).
 
 Left before the 2027-01-03 freeze: figures and write-up from Jan 4. No further units are planned.
+
+## Addendum 5 (2026-11-28): side tracks
+
+Run at the user's request after 0G, each with its own frozen protocol or note.
+- 0H (`docs/gate_H_result.md`): smoothing bias is why A under-covers at 0.5 % noise. Removing it with an oracle gives 97 / 97 / 99 covered of 100 at degrees 2 / 3 / 4, against 81 / 86 / 93. A window of 15 instead of 21 gives 92-96, but that was not adopted, since it was seen first.
+- R2 (`docs/horizon_posthoc.md`, post hoc): the projected lower bound from `docs/law_horizon.md` Theorem 4 holds on all 680,000 points of the 0F-3 rays. It cuts the gap to the true horizon 2-4 fold. Censoring fell by half in only 2 of 10 cells, against my prediction of all.
+- Circuit example (`docs/example_circuit.md`): identical port behaviour and opposite internal energy flow, as the opening example of the write-up.
+- Read-budget note (`docs/readbudget_link.md`): the exploratory m^3 / m^4 scaling belongs to slope-bounded law classes. In a fixed library the cost is mu0^-2, so it says nothing about 0F-4.
+- S1 (`docs/S1_result.md`): the Navier-Stokes Galerkin protocol from 2026-11-08, now run. All gates pass, and no linear closure is energy-stable at K = 1, 2, 3, as predicted, because the forcing lies outside every truncation.
+- S1b (`docs/gate_S1b_result.md`): over the closure set, the dissipation law is refuted at every observed state at K = 3 (75 % at K = 2, 25 % at K = 1, where my prediction failed), and undecided almost everywhere else.
+- E5 (`docs/protocol_0E5.md`): run 1 was lost at the Kaggle session limit, and run 2 is in progress (Addendum 1 there).
