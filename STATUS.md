@@ -1,4 +1,4 @@
-# STATUS (2026-11-28)
+# STATUS (2026-11-29)
 
 ## Decided
 - Gate A: protocol 0A2, outcome 3 (`docs/gate_A2_result.md`). Replicated over 20 seeds in 0B-3.
@@ -33,7 +33,7 @@
 - 0F done (`docs/gate_F_result.md`, ROADMAP_v3 Addendum 2): G-F0 pass, G-F1 pass on A and B, fail on E4, G-F2 hare-lynx held, COVID did not, G-F3 pass, G-F4 fail.
 - T done (`docs/law_horizon.md`, ROADMAP_v3 Addendum 3): item 7 proved, (i)-(iii) settled, a projected lower bound added; 7/7 checks pass plus addendum H4b (frozen c94c85d9, H4b 9dbe3826).
 - 0G done (`docs/gate_G_result.md`, ROADMAP_v3 Addendum 4): corrected-score set, frozen 115fdf22. G-G1 pass (E4 degree 2 95/100), G-G2 pass, G-G3 pass; E4 degree 3 still fails (2/100); hare-lynx refutation withdrawn, COVID degree 2 refuted share 0.153.
-- Side tracks (ROADMAP_v3 Addendum 5): 0H, R2, circuit example, read-budget note, S1 and S1b done. E5 run 2 in progress on Kaggle (modes E5C and E5D200-204 to E5D215-219, commit 2e9c42cf).
+- Side tracks (ROADMAP_v3 Addendum 5): 0H, R2, circuit example, read-budget note, S1 and S1b done. E5 done (`docs/gate_E5_result.md`, Addendum 6): calibration fails at five states (34/100, predicted), the design comparison is censored at the cap (15/20 jobs hit the 6 h limit), and reliability tracks coverage (post hoc).
 - Next: figures and write-up from Jan 4. Results freeze 2027-01-03. Finish target 2027-01-15, freeze 2027-01-03.
 - README rewritten as a summary of every unit and its outcome.
 

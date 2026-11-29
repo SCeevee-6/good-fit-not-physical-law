@@ -172,3 +172,7 @@ Run at the user's request after 0G, each with its own frozen protocol or note.
 - S1 (`docs/S1_result.md`): the Navier-Stokes Galerkin protocol from 2026-11-08, now run. All gates pass, and no linear closure is energy-stable at K = 1, 2, 3, as predicted, because the forcing lies outside every truncation.
 - S1b (`docs/gate_S1b_result.md`): over the closure set, the dissipation law is refuted at every observed state at K = 3 (75 % at K = 2, 25 % at K = 1, where my prediction failed), and undecided almost everywhere else.
 - E5 (`docs/protocol_0E5.md`): run 1 was lost at the Kaggle session limit, and run 2 is in progress (Addendum 1 there).
+
+## Addendum 6 (2026-11-29): E5 result
+
+`docs/gate_E5_result.md`. G-E5a fails as predicted (34/100 at degree 2; lowest reliability 0.12). G-E5b passes. G-E5c fails against my prediction: 15 of 20 design jobs hit the 6 h limit, and in the other 5 every arm was censored at the cap. Post hoc, across 0G and 0E5, coverage of the corrected set tracks the lowest reliability: >= 0.65 gives >= 90/100 except where smoothing bias acts (A at 0.5 %), and <= 0.35 fails. All side tracks are now done. What remains is the write-up from Jan 4. Results freeze 2027-01-03.

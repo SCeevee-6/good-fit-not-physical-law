@@ -1,0 +1,10 @@
+rule,value,threshold,result,note
+"G-E5a E5 degree 2 coverage, 0G set (estimated sigma; known sigma)",34/100; 33/100,>= 90/100,fail,seeds with a non-positive reliability: 3
+"R-E5a E5 degree 3 coverage, 0G set (estimated sigma; known sigma)",5/100; 6/100,report,,seeds with a non-positive reliability: 100
+G-E5b sampled models contradicting the zone map,0,0,pass,360 checks
+region certificates (5-simplex verifier),none attempted,report,,
+"G-E5c design: median random/law (bootstrap low), predicted >= 1.5 with low > 1",1.000 (1.000),">= 1.5, > 1",fail,10 pairs; law median 31.0 vs D-optimal 31.0
+R-E5c E4 (0F-4) for comparison: median random/law (bootstrap low),1.524 (1.286),report,,40 pairs; E5 minus E4 median ratio -0.524
+E5 E2S: median trajectories law / dopt / random / halton (censored at 31),31.0 / 31.0 / 31.0 / 31.0,report,,start undecided median 1.000; censored law/random 5/5
+E5 E2R: median trajectories law / dopt / random / halton (censored at 31),31.0 / 31.0 / 31.0 / 31.0,report,,start undecided median 1.000; censored law/random 5/5
+jobs with errors or time limits,"0 calib, 15 design",report,,

@@ -49,7 +49,7 @@ def main():
         rr = [r for r in R if r['system'] == s]
         if rr:
             ax.scatter([r['rel_median'] for r in rr], [r['covered'] / r['n'] for r in rr], s=14, color=cols[s], label=s, zorder=3)
-    ax.axhline(0.9, color='0.6', lw=0.6, ls='--'); ax.text(-0.55, 0.915, 'gate 90 %', fontsize=6, color='0.4')
+    ax.axhline(0.9, color='0.6', lw=0.6, ls='--'); ax.text(0.42, 0.915, 'gate 90 %', fontsize=6, color='0.4')
     ax.set_xlabel('median lowest reliability across seeds'); ax.set_ylabel('coverage (of 100 seeds)')
     ax.set_title('Coverage tracks the weakest direction', loc='left', fontsize=8); ax.legend(frameon=False, loc='lower right')
     ax.margins(0.05)

@@ -46,6 +46,7 @@ Systems: logistic predator-prey (A), SIR with varying population (B), A with the
 | R2 | tighter lower bound on the 0F-3 horizon rays (post hoc) | frozen 2c70484f | Bound holds at 680,000/680,000 points and cuts the gap to the true horizon 2-4x. **Censoring prediction held in only 2 of 10 cells** | [horizon_posthoc](docs/horizon_posthoc.md) |
 | S1 | Navier-Stokes Galerkin closure, energy stability (protocol of 2026-11-08) | Addendum 1 at 46f63f2d | Gates pass (budget 2.4e-10). No linear closure is energy-stable at K = 1, 2, 3, as predicted: the subgrid scales are the only energy source for the resolved modes | [S1](docs/S1_result.md) |
 | S1b | where the data decide the closure's energy law | frozen 7b87805d | Dissipation refuted at 100 % of observed states at K = 3 (75 % K = 2; **25 % at K = 1, prediction failed**), undecided off the data | [gate_S1b](docs/gate_S1b_result.md) |
+| 0E5 | five-state SEIR: calibration and measurement design | frozen de1f37de, run 2e9c42cf | **Calibration fails** (34/100 at degree 2, predicted: lowest reliability 0.12). **Design censored**: 15/20 jobs hit the 6 h limit, and the other 5 stayed undecided at the cap under every arm. Post hoc, coverage tracks the lowest reliability across all systems | [gate_E5](docs/gate_E5_result.md) |
 
 ![Share of accuracy-equivalent models that break a law, by noise and by model size (pilot).](figures/fig4_gap.png)
 
