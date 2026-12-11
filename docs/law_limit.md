@@ -91,4 +91,18 @@ Prediction, stated before the run: at all six points, under the twin, the median
 
 ## Results
 
-(Added after the run.)
+First run 2026-12-10 from the frozen commit 3282a79, 45 s. Output: `results/check_law_limit.txt`, `results/check_law_limit_D1.json`. ALL_OK True: L1, L2 and L3 pass. The D1 prediction did not hold.
+
+| check | result |
+|---|---|
+| L1 Theorem 9, attainment | 16 points, z from 0.20 to 3.00 on both rays. Plug-in error frequency within 4 SE of Phi(-z) at all 16; largest deviation 3.4 SE (z = 1.8, prey axis) |
+| L2 Theorem 9, the bound | all 6 rules at all 6 points have a larger error at or above the bound (minus 4 SE). Plug-in least squares sits on the bound (0.152 / 0.307 / 0.450 against 0.15 / 0.30 / 0.45 on the prey axis) |
+| L3 Proposition 11 | the zone rule is reliable (wrong verdict 0.0496 at m = 0, smaller after), certifies 0.0502 at m = 0 and 0.948 at m = 2 z_beta sqrt K (bounds 0.05 and 0.95), and abstains at least as often as the bound requires everywhere |
+| D1 (prediction) | did not hold. Ensemble SINDy was not overconfident: median bootstrap agreement 0.67 to 0.71, error 0.30 to 0.52 on the twin and 0.32 to 0.45 on the true system, close to the minimax error at each point |
+
+Two rules decided by their prior, as Theorem 9 says some rule must when it gives confident answers. Ridge and the Gaussian process said "holds" in almost every dataset at every L2 point: error 0.000 to 0.003 on the true system and 0.985 to 1.000 on the twin. The Bayes rule with prior N(0, I) leaned the same way (twin error 0.53 to 0.99). These rules look excellent if the truth is the true system and are wrong almost every time if it is the twin, and the data cannot say which.
+
+What I take from it:
+- Theorem 9 and Proposition 11 hold where tested, and the plug-in rule meets the minimax error at every L2 point, as Theorem 9 says it must.
+- My D1 reasoning was wrong. The twin is not a small change to the coefficients: the largest coefficient change was 0.53 to 7.8 across the L2 points. What is small is its effect on the data. So STLSQ does not threshold it away. At this noise level and threshold the ensemble keeps most terms, behaves like least squares, and its 0.7 agreement is honest about the coin flip. The overconfidence I expected from ensemble SINDy shows up instead in ridge and the Gaussian process, whose priors pull the far-out prediction one way regardless of the data.
+- The practical reading does not change. Beyond the horizon, a method either reports roughly a coin flip (least squares, STLSQ and its ensemble here) or reports its prior with confidence (ridge, the Gaussian process). Neither tells you about the law.

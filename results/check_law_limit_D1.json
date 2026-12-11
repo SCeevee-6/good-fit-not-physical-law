@@ -1,0 +1,124 @@
+{
+ "D1": [
+  {
+   "ray": "prey axis",
+   "t": 6.779,
+   "u": [
+    8.298164301859304,
+    0.7222711053435599
+   ],
+   "bound": 0.30001032410444717,
+   "truth": {
+    "error": 0.321,
+    "median_agreement_with_own_verdict": 0.7142857142857143,
+    "median_share_saying_holds": 0.6190476190476191
+   },
+   "twin": {
+    "error": 0.301,
+    "median_agreement_with_own_verdict": 0.7142857142857143,
+    "median_share_saying_holds": 0.38095238095238093
+   },
+   "prediction_held": false
+  },
+  {
+   "ray": "prey axis",
+   "t": 11.127,
+   "u": [
+    12.646164301859304,
+    0.7222711053435599
+   ],
+   "bound": 0.37500822434809683,
+   "truth": {
+    "error": 0.353,
+    "median_agreement_with_own_verdict": 0.7142857142857143,
+    "median_share_saying_holds": 0.6190476190476191
+   },
+   "twin": {
+    "error": 0.4,
+    "median_agreement_with_own_verdict": 0.7142857142857143,
+    "median_share_saying_holds": 0.42857142857142855
+   },
+   "prediction_held": false
+  },
+  {
+   "ray": "prey axis",
+   "t": 28.006,
+   "u": [
+    29.525164301859302,
+    0.7222711053435599
+   ],
+   "bound": 0.4500017141520131,
+   "truth": {
+    "error": 0.362,
+    "median_agreement_with_own_verdict": 0.7142857142857143,
+    "median_share_saying_holds": 0.6190476190476191
+   },
+   "twin": {
+    "error": 0.519,
+    "median_agreement_with_own_verdict": 0.7142857142857143,
+    "median_share_saying_holds": 0.5238095238095238
+   },
+   "prediction_held": false
+  },
+  {
+   "ray": "predator axis",
+   "t": 2.104,
+   "u": [
+    1.5191643018593033,
+    2.82627110534356
+   ],
+   "bound": 0.3001016296046031,
+   "truth": {
+    "error": 0.387,
+    "median_agreement_with_own_verdict": 0.6666666666666667,
+    "median_share_saying_holds": 0.5714285714285714
+   },
+   "twin": {
+    "error": 0.334,
+    "median_agreement_with_own_verdict": 0.6666666666666667,
+    "median_share_saying_holds": 0.38095238095238093
+   },
+   "prediction_held": false
+  },
+  {
+   "ray": "predator axis",
+   "t": 2.611,
+   "u": [
+    1.5191643018593033,
+    3.33327110534356
+   ],
+   "bound": 0.3750719416340522,
+   "truth": {
+    "error": 0.403,
+    "median_agreement_with_own_verdict": 0.6666666666666666,
+    "median_share_saying_holds": 0.5714285714285714
+   },
+   "twin": {
+    "error": 0.433,
+    "median_agreement_with_own_verdict": 0.6666666666666667,
+    "median_share_saying_holds": 0.47619047619047616
+   },
+   "prediction_held": false
+  },
+  {
+   "ray": "predator axis",
+   "t": 3.968,
+   "u": [
+    1.5191643018593033,
+    4.69027110534356
+   ],
+   "bound": 0.4500110508636113,
+   "truth": {
+    "error": 0.451,
+    "median_agreement_with_own_verdict": 0.6666666666666667,
+    "median_share_saying_holds": 0.5238095238095238
+   },
+   "twin": {
+    "error": 0.446,
+    "median_agreement_with_own_verdict": 0.6666666666666667,
+    "median_share_saying_holds": 0.47619047619047616
+   },
+   "prediction_held": false
+  }
+ ]
+}

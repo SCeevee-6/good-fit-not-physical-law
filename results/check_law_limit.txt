@@ -1,0 +1,89 @@
+# check_law_limit seed 20261210 n 120 sigma 0.1 degree 3 p 10
+design centre [1.5192, 0.7223] state ranges [0.358, 0.229] [2.428, 1.797]
+
+## L1 Theorem 9 attainment (plug-in error = Phi(-|z|))
+  prey axis     t= 17.659 u=(19.178,0.722) z=0.200 freq=0.4199 Phi(-z)=0.4207 dev/SE=-0.34 ok
+  prey axis     t=  5.925 u=(7.444,0.722) z=0.600 freq=0.2707 Phi(-z)=0.2743 dev/SE=-1.58 ok
+  prey axis     t=  3.536 u=(5.055,0.722) z=1.000 freq=0.1581 Phi(-z)=0.1587 dev/SE=-0.31 ok
+  prey axis     t=  2.499 u=(4.018,0.722) z=1.400 freq=0.0800 Phi(-z)=0.0808 dev/SE=-0.58 ok
+  prey axis     t=  1.918 u=(3.437,0.722) z=1.800 freq=0.0328 Phi(-z)=0.0359 dev/SE=-3.39 ok
+  prey axis     t=  1.546 u=(3.065,0.722) z=2.200 freq=0.0144 Phi(-z)=0.0139 dev/SE=+0.93 ok
+  prey axis     t=  1.287 u=(2.806,0.722) z=2.600 freq=0.0048 Phi(-z)=0.0047 dev/SE=+0.32 ok
+  prey axis     t=  1.096 u=(2.615,0.722) z=2.998 freq=0.0013 Phi(-z)=0.0014 dev/SE=-0.19 ok
+  predator axis t=  3.211 u=(1.519,3.933) z=0.200 freq=0.4193 Phi(-z)=0.4208 dev/SE=-0.58 ok
+  predator axis t=  1.986 u=(1.519,2.708) z=0.600 freq=0.2742 Phi(-z)=0.2743 dev/SE=-0.03 ok
+  predator axis t=  1.596 u=(1.519,2.318) z=0.999 freq=0.1602 Phi(-z)=0.1590 dev/SE=+0.67 ok
+  predator axis t=  1.370 u=(1.519,2.092) z=1.399 freq=0.0802 Phi(-z)=0.0810 dev/SE=-0.57 ok
+  predator axis t=  1.202 u=(1.519,1.924) z=1.797 freq=0.0365 Phi(-z)=0.0361 dev/SE=+0.45 ok
+  predator axis t=  1.046 u=(1.519,1.768) z=2.200 freq=0.0140 Phi(-z)=0.0139 dev/SE=+0.24 ok
+  predator axis t=  0.839 u=(1.519,1.561) z=2.599 freq=0.0046 Phi(-z)=0.0047 dev/SE=-0.08 ok
+  predator axis t=  0.291 u=(1.519,1.013) z=3.000 freq=0.0013 Phi(-z)=0.0014 dev/SE=-0.15 ok
+L1 PASS
+
+## L2 Theorem 9 bound for six rules on the least-favourable pair
+  point prey axis t=3.409 u=(4.928,0.722) mu0=6.5663 sqrtK=6.3357 bound=0.1500  twin margin=-6.5663  max|twin-truth| coef=5.989
+    plug-in (OLS)                  err(truth)=0.1496 err(twin)=0.1520 max=0.1520 >= 0.1500 - 4SE (0.0071) ok
+    ridge                          err(truth)=0.0000 err(twin)=1.0000 max=1.0000 >= 0.1500 - 4SE (0.0071) ok
+    Bayes, prior N(0, I)           err(truth)=0.0046 err(twin)=0.8861 max=0.8861 >= 0.1500 - 4SE (0.0071) ok
+    Gaussian process (RBF)         err(truth)=0.0026 err(twin)=0.9849 max=0.9849 >= 0.1500 - 4SE (0.0071) ok
+    STLSQ                          err(truth)=0.1500 err(twin)=0.1460 max=0.1500 >= 0.1500 - 4SE (0.0452) ok
+    bagged STLSQ (ensemble SINDy)  err(truth)=0.1760 err(twin)=0.1800 max=0.1800 >= 0.1500 - 4SE (0.0452) ok
+  point prey axis t=6.779 u=(8.298,0.722) mu0=22.2424 sqrtK=42.4173 bound=0.3000  twin margin=-22.2424  max|twin-truth| coef=2.685
+    plug-in (OLS)                  err(truth)=0.3070 err(twin)=0.3034 max=0.3070 >= 0.3000 - 4SE (0.0092) ok
+    ridge                          err(truth)=0.0000 err(twin)=1.0000 max=1.0000 >= 0.3000 - 4SE (0.0092) ok
+    Bayes, prior N(0, I)           err(truth)=0.0721 err(twin)=0.7505 max=0.7505 >= 0.3000 - 4SE (0.0092) ok
+    Gaussian process (RBF)         err(truth)=0.0020 err(twin)=0.9944 max=0.9944 >= 0.3000 - 4SE (0.0092) ok
+    STLSQ                          err(truth)=0.2690 err(twin)=0.3170 max=0.3170 >= 0.3000 - 4SE (0.0580) ok
+    bagged STLSQ (ensemble SINDy)  err(truth)=0.3040 err(twin)=0.3400 max=0.3400 >= 0.3000 - 4SE (0.0580) ok
+  point prey axis t=28.006 u=(29.525,0.722) mu0=329.8316 sqrtK=2624.8558 bound=0.4500  twin margin=-329.8316  max|twin-truth| coef=0.5348
+    plug-in (OLS)                  err(truth)=0.4473 err(twin)=0.4503 max=0.4503 >= 0.4500 - 4SE (0.0099) ok
+    ridge                          err(truth)=0.0000 err(twin)=1.0000 max=1.0000 >= 0.4500 - 4SE (0.0099) ok
+    Bayes, prior N(0, I)           err(truth)=0.2333 err(twin)=0.6927 max=0.6927 >= 0.4500 - 4SE (0.0099) ok
+    Gaussian process (RBF)         err(truth)=0.0000 err(twin)=1.0000 max=1.0000 >= 0.4500 - 4SE (0.0099) ok
+    STLSQ                          err(truth)=0.3340 err(twin)=0.5680 max=0.5680 >= 0.4500 - 4SE (0.0629) ok
+    bagged STLSQ (ensemble SINDy)  err(truth)=0.3710 err(twin)=0.5290 max=0.5290 >= 0.4500 - 4SE (0.0629) ok
+  point predator axis t=1.571 u=(1.519,2.293) mu0=1.1459 sqrtK=1.1068 bound=0.1503  twin margin=-1.1459  max|twin-truth| coef=7.793
+    plug-in (OLS)                  err(truth)=0.1504 err(twin)=0.1487 max=0.1504 >= 0.1503 - 4SE (0.0071) ok
+    ridge                          err(truth)=0.0000 err(twin)=1.0000 max=1.0000 >= 0.1503 - 4SE (0.0071) ok
+    Bayes, prior N(0, I)           err(truth)=0.0009 err(twin)=0.9862 max=0.9862 >= 0.1503 - 4SE (0.0071) ok
+    Gaussian process (RBF)         err(truth)=0.0000 err(twin)=1.0000 max=1.0000 >= 0.1503 - 4SE (0.0071) ok
+    STLSQ                          err(truth)=0.1320 err(twin)=0.1510 max=0.1510 >= 0.1503 - 4SE (0.0452) ok
+    bagged STLSQ (ensemble SINDy)  err(truth)=0.2420 err(twin)=0.2420 max=0.2420 >= 0.1503 - 4SE (0.0452) ok
+  point predator axis t=2.104 u=(1.519,2.826) mu0=1.5508 sqrtK=2.9589 bound=0.3001  twin margin=-1.5508  max|twin-truth| coef=3.765
+    plug-in (OLS)                  err(truth)=0.2972 err(twin)=0.2999 max=0.2999 >= 0.3001 - 4SE (0.0092) ok
+    ridge                          err(truth)=0.0000 err(twin)=1.0000 max=1.0000 >= 0.3001 - 4SE (0.0092) ok
+    Bayes, prior N(0, I)           err(truth)=0.0554 err(twin)=0.8499 max=0.8499 >= 0.3001 - 4SE (0.0092) ok
+    Gaussian process (RBF)         err(truth)=0.0000 err(twin)=1.0000 max=1.0000 >= 0.3001 - 4SE (0.0092) ok
+    STLSQ                          err(truth)=0.2860 err(twin)=0.3200 max=0.3200 >= 0.3001 - 4SE (0.0580) ok
+    bagged STLSQ (ensemble SINDy)  err(truth)=0.3520 err(twin)=0.3670 max=0.3670 >= 0.3001 - 4SE (0.0580) ok
+  point predator axis t=3.968 u=(1.519,4.690) mu0=2.9666 sqrtK=23.6133 bound=0.4500  twin margin=-2.9666  max|twin-truth| coef=0.8016
+    plug-in (OLS)                  err(truth)=0.4487 err(twin)=0.4478 max=0.4487 >= 0.4500 - 4SE (0.0099) ok
+    ridge                          err(truth)=0.0002 err(twin)=0.9998 max=0.9998 >= 0.4500 - 4SE (0.0099) ok
+    Bayes, prior N(0, I)           err(truth)=0.4000 err(twin)=0.5300 max=0.5300 >= 0.4500 - 4SE (0.0099) ok
+    Gaussian process (RBF)         err(truth)=0.0000 err(twin)=1.0000 max=1.0000 >= 0.4500 - 4SE (0.0099) ok
+    STLSQ                          err(truth)=0.4580 err(twin)=0.4470 max=0.4580 >= 0.4500 - 4SE (0.0629) ok
+    bagged STLSQ (ensemble SINDy)  err(truth)=0.4590 err(twin)=0.4610 max=0.4610 >= 0.4500 - 4SE (0.0629) ok
+L2 PASS
+
+## L3 Proposition 11 (pointwise zone rule, beta = 0.05)
+  m/sqrtK=0.000 holds=0.0502 (formula 0.0500, bound 0.0500) broken=0.0496 abstain=0.9002 (bound 0.9000) ok equality at m=0: |0.0502-0.05| ok
+  m/sqrtK=0.500 holds=0.1262 (formula 0.1261, bound 0.2474) broken=0.0156 abstain=0.8582 (bound 0.7026) ok
+  m/sqrtK=1.000 holds=0.2555 (formula 0.2595, bound 0.4329) broken=0.0046 abstain=0.7399 (bound 0.5171) ok
+  m/sqrtK=1.500 holds=0.4437 (formula 0.4424, bound 0.5967) broken=0.0005 abstain=0.5558 (bound 0.3533) ok
+  m/sqrtK=2.000 holds=0.6383 (formula 0.6388, bound 0.7327) broken=0.0001 abstain=0.3616 (bound 0.2173) ok
+  m/sqrtK=3.290 holds=0.9477 (formula 0.9500, bound 0.9500) broken=0.0000 abstain=0.0523 (bound 0.0000) ok equality at m=2 z_b sqrtK: |0.9477-0.95| ok
+  m/sqrtK=2.500 holds=0.8051 (formula 0.8038, bound 0.8387) broken=0.0000 abstain=0.1949 (bound 0.1113) ok
+  m/sqrtK=3.000 holds=0.9147 (formula 0.9123, bound 0.9164) broken=0.0000 abstain=0.0853 (bound 0.0336) ok
+  m/sqrtK=4.000 holds=0.9891 (formula 0.9907, bound 1.0000) broken=0.0000 abstain=0.0109 (bound 0.0000) ok
+L3 PASS
+
+## D1 demonstration: bagged STLSQ (ensemble SINDy) on the pair
+  prey axis     t=6.779 u=(8.298,0.722) minimax error 0.300 | truth: error 0.321, agreement 0.714 | twin: error 0.301, agreement 0.714 | prediction did not hold
+  prey axis     t=11.127 u=(12.646,0.722) minimax error 0.375 | truth: error 0.353, agreement 0.714 | twin: error 0.400, agreement 0.714 | prediction did not hold
+  prey axis     t=28.006 u=(29.525,0.722) minimax error 0.450 | truth: error 0.362, agreement 0.714 | twin: error 0.519, agreement 0.714 | prediction did not hold
+  predator axis t=2.104 u=(1.519,2.826) minimax error 0.300 | truth: error 0.387, agreement 0.667 | twin: error 0.334, agreement 0.667 | prediction did not hold
+  predator axis t=2.611 u=(1.519,3.333) minimax error 0.375 | truth: error 0.403, agreement 0.667 | twin: error 0.433, agreement 0.667 | prediction did not hold
+  predator axis t=3.968 u=(1.519,4.690) minimax error 0.450 | truth: error 0.451, agreement 0.667 | twin: error 0.446, agreement 0.667 | prediction did not hold
+D1 prediction (twin: median agreement >= 0.9 and error >= 0.5 at all six points): DID NOT HOLD
+
+ALL_OK True (L1-L3; D1 is a demonstration)  runtime 44 s
