@@ -1,0 +1,9 @@
+{
+ "truth_checks": 1366,
+ "truth_violations": 0,
+ "planted": 320,
+ "planted_found": 320,
+ "planted_inaccurate": 0,
+ "missed": [],
+ "pass": true
+}
