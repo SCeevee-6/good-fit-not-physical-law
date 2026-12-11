@@ -1,4 +1,4 @@
-# STATUS (2026-11-29)
+# STATUS (2026-12-11)
 
 ## Decided
 - Gate A: protocol 0A2, outcome 3 (`docs/gate_A2_result.md`). Replicated over 20 seeds in 0B-3.
@@ -34,10 +34,15 @@
 - T done (`docs/law_horizon.md`, ROADMAP_v3 Addendum 3): item 7 proved, (i)-(iii) settled, a projected lower bound added; 7/7 checks pass plus addendum H4b (frozen c94c85d9, H4b 9dbe3826).
 - 0G done (`docs/gate_G_result.md`, ROADMAP_v3 Addendum 4): corrected-score set, frozen 115fdf22. G-G1 pass (E4 degree 2 95/100), G-G2 pass, G-G3 pass; E4 degree 3 still fails (2/100); hare-lynx refutation withdrawn, COVID degree 2 refuted share 0.153.
 - Side tracks (ROADMAP_v3 Addendum 5): 0H, R2, circuit example, read-budget note, S1 and S1b done. E5 done (`docs/gate_E5_result.md`, Addendum 6): calibration fails at five states (34/100, predicted), the design comparison is censored at the cap (15/20 jobs hit the 6 h limit), and reliability tracks coverage (post hoc).
+- L done (`docs/law_limit.md`, ROADMAP_v3 Addendum 7): no method decides a law beyond the horizon (Theorem 9, minimax error Phi(-mu0/sqrt K), attained by least squares), a horizon for every method (Corollary 10) and a reliable rule must abstain (Proposition 11). Frozen 3282a79; L1-L3 pass; D1 (ensemble SINDy overconfident) did not hold.
+- AU done (`docs/AU_result.md`, ROADMAP_v3 Addendum 7): outside audit of SRBench's published ground-truth models. Frozen a85ce58, Addendum 1 a10b5a2. P1 held (63% Feynman, 56% Strogatz of accurate models break a law at k = 2), P4 and P5 held, P2 and P3 did not.
+- Paper: Section 3 has the minimax subsection; Section 5 has the audit. Demo page: `docs/demo/index.html`.
 - Next: figures and write-up from Jan 4. Results freeze 2027-01-03. Finish target 2027-01-15, freeze 2027-01-03.
 - README rewritten as a summary of every unit and its outcome.
 
 ## Resume
+- Unit L checks: `python tools/check_law_limit.py` (45 s).
+- Audit: `python tools/fetch_AU_data.py` (SRBench results 79 MB from GitHub LFS, PMLB metadata, Strogatz data; set AU_CACHE to choose the folder), then `python src/run_AU.py mine`, `gate`, `parse 2` (about 15 min on 2 CPUs), `laws 2` (13 min), then `python src/analyze_AU.py` and `python paper/make_audit_fig.py`. Each stage resumes from its partial file in the cache folder.
 - Law-map checks: `python tools/check_lawmap_math.py` (about 20 s).
 - Horizon checks: `python tools/check_law_horizon.py` (about 80 s), then `python tools/check_law_horizon_addendum.py` with `tools` on PYTHONPATH.
 - E5 on Kaggle: `python tools/kaggle_launch.py push E5C|E5D<lo>-<hi> <commit> <user>`; job files land in the output folder as 0E5_jobs/. Then `python src/analyze_0E5.py` and `python tools/reliability_table.py`.

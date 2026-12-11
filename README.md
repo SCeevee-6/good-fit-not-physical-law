@@ -4,7 +4,7 @@
 
 This repository contains two connected investigations into what physical laws can be inferred from measurements. The original study asks where data constrain laws in learned dynamical systems. The newer exploratory work asks when hidden physical quantities are identifiable from measurements, when they are fundamentally ambiguous, and which added measurement resolves that ambiguity. The exploratory studies remain grouped under [`exploratory/`](exploratory/) so their separate protocols, assumptions, simulations, and limits remain visible.
 
-- **Data-driven law discovery:** start with [`docs/ROADMAP_v3.md`](docs/ROADMAP_v3.md) and the F0 law-zone results. The project finds that equally accurate models can disagree about physical laws, especially away from observed states. Its earlier gates also record where counterexample-guided repair fails to improve on grid methods or costs predictive accuracy.
+- **Data-driven law discovery:** start with [`docs/ROADMAP_v3.md`](docs/ROADMAP_v3.md), the F0 law-zone results, the proof that no method decides a law beyond the horizon ([`docs/law_limit.md`](docs/law_limit.md)) and the audit of published models ([`docs/AU_result.md`](docs/AU_result.md)). The project finds that equally accurate models can disagree about physical laws, especially away from observed states. Its earlier gates also record where counterexample-guided repair fails to improve on grid methods or costs predictive accuracy.
 - **Measurement limits and hidden energy flow:** start with [`exploratory/hidden_storage.md`](exploratory/hidden_storage.md). It gives passive circuit realizations with identical terminal behavior and opposite internal energy flow, then characterizes feasible histories for matched delay networks.
 - **Resolution limits for integrated measurements:** [`exploratory/local_theorem.md`](exploratory/local_theorem.md) treats local power-sign recovery under bounded rate of change. [`exploratory/mixed_theorem.md`](exploratory/mixed_theorem.md) adds accumulated meter noise and finite readout noise, with an upper bound for adaptive sampling.
 - **Tests against recorded data:** [`exploratory/clock_findings.md`](exploratory/clock_findings.md) and the associated protocols evaluate injected signals on chronologically separated public clock and timing-counter records. These are offline injection tests, not new physical interventions.
@@ -14,7 +14,9 @@ The studies are at different evidence stages. Mathematical statements apply only
 
 If an equation found from data predicts held-out data as well as the best one, can it still break a physical law it is supposed to obey? How often, where, and what fixes it?
 
-Short answer so far: yes, very often, on simulated and real data. The violations sit almost entirely in states the data never visited. Building the law into the model's form fixes only the laws that form contains, and can make other laws worse. On systems with two to four variables a dense grid or random sampling finds and fixes what occurs, so an exact solver is not needed for search. Its value is the certificate and the small number of constraints.
+Short answer so far: yes, very often, on simulated data, on real data, and on 21,018 published formulas from a benchmark I did not choose. Of the accurate formulas that 14 symbolic-regression methods published in SRBench, 63% (Feynman) and 56% (Strogatz) break a law that the true formula provably obeys, within twice the sampled range (unit AU). I also proved that this is not a weakness of any one method: beyond a horizon that grows only like (n/sigma^2)^(1/2d), no method can tell from the data whether a law holds, and least squares already reaches that limit (unit L). Building the law into the model's form fixes only the laws that form contains, and can make other laws worse. On systems with two to four variables a dense grid or random sampling finds and fixes what occurs, so an exact solver is not needed for search. Its value is the certificate and the small number of constraints.
+
+Try it: [`docs/demo/index.html`](docs/demo/index.html) is an interactive map of where the data decide a law for a predator-prey model. Click to add measurements and watch the decided region grow; inspect a point to see two models the data cannot tell apart.
 
 Where this goes next is in [`docs/ROADMAP_v3.md`](docs/ROADMAP_v3.md): working out exactly where the data decide whether a law holds, and which new measurement settles the rest. The first map of this (F0) is below.
 
@@ -47,6 +49,8 @@ Systems: logistic predator-prey (A), SIR with varying population (B), A with the
 | S1 | Navier-Stokes Galerkin closure, energy stability (protocol of 2026-11-08) | Addendum 1 at 46f63f2d | Gates pass (budget 2.4e-10). No linear closure is energy-stable at K = 1, 2, 3, as predicted: the subgrid scales are the only energy source for the resolved modes | [S1](docs/S1_result.md) |
 | S1b | where the data decide the closure's energy law | frozen 7b87805d | Dissipation refuted at 100 % of observed states at K = 3 (75 % K = 2; **25 % at K = 1, prediction failed**), undecided off the data | [gate_S1b](docs/gate_S1b_result.md) |
 | 0E5 | five-state SEIR: calibration and measurement design | frozen de1f37de, run 2e9c42cf | **Calibration fails** (34/100 at degree 2, predicted: lowest reliability 0.12). **Design censored**: 15/20 jobs hit the 6 h limit, and the other 5 stayed undecided at the cap under every arm. Post hoc, coverage tracks the lowest reliability across all systems | [gate_E5](docs/gate_E5_result.md) |
+| L | does any method decide a law beyond the horizon? | frozen 3282a79 | No. Proved: the best possible error of any rule's verdict at a state is Phi(-mu0 / sqrt K), least squares attains it, and a rule that is never confidently wrong must abstain there. So the horizon (n/sigma^2)^(1/2d) holds for every method. Checks L1-L3 pass (six rules, all at or above the bound). **D1 failed:** ensemble SINDy was not overconfident (agreement 0.7); ridge and a Gaussian process were, wrong on the twin system in 98.5-100% of datasets | [law_limit](docs/law_limit.md) |
+| AU | outside audit: SRBench's published models (14 methods, 116 Feynman formulas, 14 Strogatz ODE right-hand sides) against laws the true formula provably obeys | frozen a85ce58, Addendum 1 a10b5a2 | P1 held: **63% of accurate Feynman models and 56% of accurate Strogatz models break a law** within twice the sampled range (every method 29-88%). P4, P5 held. **P2 failed:** sign laws break outside the data, but monotone laws break inside it too (23%). **P3 failed narrowly:** R^2 warns only weakly (AUROC 0.72); model size warns strongly (0.83). Even six-nines models break a law 30-37% of the time | [AU_result](docs/AU_result.md) |
 
 ![Share of accuracy-equivalent models that break a law, by noise and by model size (pilot).](figures/fig4_gap.png)
 
@@ -64,13 +68,18 @@ Systems: logistic predator-prey (A), SIR with varying population (B), A with the
 
 *Pilot repair. Counterexample-guided repair (CEG) fixes almost every violator with a few constraint rows. A dense grid needs about 300-450 rows. Random points at the same row budget fix 10-27%. The median accuracy cost is nil.*
 
+![Audit of SRBench's published models: share of accurate models that break a law, by domain factor and by method, and one example.](paper/figures/fig_AU.png)
+
+*AU. (a) Share of accurate, non-exact published models with a verified law violation against the domain factor k (1 = the data box). (b) The same at k = 2 by method. (c) AFP's formula for F = YAx/d fits the data to R^2 = 1.0 and gives F = -213 at a point within a factor 2 of the sampled ranges, where the true force is +0.0125.*
+
 ## What I take from it
 
-1. A good fit is not evidence that a law holds. This held in every system and both real series.
+1. A good fit is not evidence that a law holds. This held in every system, both real series, and for every one of the 12 SRBench methods with enough accurate models.
 2. The violations are where there is no data. On hare-lynx the positivity witnesses are on the faces of the state box and the trapping witness is at hare = 5, while the smallest observed values are 0.03 and 0.11. On COVID the data sit in a corner of the simplex (I <= 0.0154, S >= 0.89). This is the thread ROADMAP_v3 follows.
 3. Structure enforces exactly the laws it contains. If it excludes the truth it can make other laws worse (H trapping law, COVID B2R and B1S).
 4. On 2-4 state systems the search part is easy. Random sampling and dense grids catch natural violations. The exact checker earns its place through certificates, through far fewer constraint rows (24 times fewer than the pilot-budget grid and over 300 times fewer than the fine grid at four states), and at four states through beating random counterexamples.
 5. Repair is cheap only when the fit is good. It cost accuracy on COVID and at low noise with a wrong library.
+6. Beyond the horizon the data cannot decide a law for any method (unit L). A method that answers confidently there is answering from its prior. In the audit, accuracy was a weak warning and size a strong one, but even six-nines models and the smallest formulas broke laws, so a law has to be built in or checked.
 
 ## What this does not show
 
@@ -79,13 +88,14 @@ Systems: logistic predator-prey (A), SIR with varying population (B), A with the
 - Synthetic systems have at most four states.
 - The horizon band (ROADMAP_v3 item 7) is now proved, along with exact zone probabilities under exact regressors. The closed-form radius is a bracket, not a point prediction, and it does not cover the errors-in-variables case (E4).
 - The exploratory branch adds mathematical theorems about law identifiability and measurement limits. They do not yet constitute a general theorem for all physical systems, and the original law-zone research remains open.
+- The audit's laws are the sign and the direction of change of each true formula on a box, plus non-negativity of populations, not every law of each system. Its shares are lower bounds (a model with no violation found is not proved clean), and models whose published string does not reproduce the method's own predictions are left out (all of MRGP and FEAT).
 - The 0F confidence set loses calibration when noise in the regressors dominates. The corrected set (0G) fixes this for the 4-state system at degree 2, but not at degree 3. A at 0.5 % noise fails for a different reason, smoothing bias (0H).
 
 ## Layout
 
 | path | what |
 |---|---|
-| `src/` | systems and laws (`systems.py`), library and STLSQ (`lib.py`, `sindy.py`, `pool.py`), checkers (`verify.py`, `bern.py`, `bern_nd.py`), oracle (`oracle.py`), repair (`ceg.py`), one script set per protocol (`gate_a*.py`, `gate_b.py`, `needles.py`, `real_r.py`, `real_e.py`, `robust.py`, `dimtest.py`, `run_0*.py`, `analyze_0*.py`) |
+| `src/` | systems and laws (`systems.py`), library and STLSQ (`lib.py`, `sindy.py`, `pool.py`), checkers (`verify.py`, `bern.py`, `bern_nd.py`), oracle (`oracle.py`), repair (`ceg.py`), one script set per protocol (`gate_a*.py`, `gate_b.py`, `needles.py`, `real_r.py`, `real_e.py`, `robust.py`, `dimtest.py`, `run_0*.py`, `analyze_0*.py`); the audit (`audit_parse.py`, `audit_interval.py`, `audit_problems.py`, `audit_check.py`, `run_AU.py`, `analyze_AU.py`) |
 | `docs/` | protocols, results, roadmaps (v3 is current, v2 and v1 kept as history) |
 | `results/` | per-job JSON and summary CSVs for every run |
 | `data_raw/` | hare-lynx pelts (CRAN tsibbledata 0.4.1), JHU CSSE COVID files with sha256 in `docs/protocol_0E.md` |
@@ -103,6 +113,10 @@ python tools/kaggle_launch.py push D <commit> <kaggle_user> test   # any protoco
 python tools/kaggle_launch.py status D <kaggle_user>
 python tools/kaggle_launch.py fetch D <kaggle_user> <dir>
 python src/analyze_0D.py
+python tools/check_law_limit.py            # unit L checks (45 s)
+python tools/fetch_AU_data.py              # audit inputs: SRBench results, PMLB metadata and Strogatz data
+python src/run_AU.py mine && python src/run_AU.py gate && python src/run_AU.py parse 2 && python src/run_AU.py laws 2
+python src/analyze_AU.py && python paper/make_audit_fig.py
 ```
 
 Heavy runs go to Kaggle CPU kernels, which pull the frozen commit from this repo. Gate thresholds are compared as exact fractions. `src/savgol_np.py` replaces `scipy.signal`, which was blocked on the machine this was developed on.
