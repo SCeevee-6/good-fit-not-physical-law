@@ -106,3 +106,12 @@ Agreement with SRBench's own accuracy call at target noise 0 (its test-set R^2 >
 - The laws are qualitative properties of the true formula (its sign and the direction it changes in each variable on a box) and the non-negativity of populations. They are not every physical law of each system, and a Feynman formula is not a dynamical system.
 - Strogatz problems are single equations fitted to derivative data, as in SRBench, not whole systems fitted from trajectories.
 - A model with no violation found is not proved to obey its laws.
+
+## Addendum 1 (2026-12-11, procedure only, before any law result was looked at)
+
+The first launch of the law stage processed 500 models in 283 s, which projected to more than 3 hours. A profile on six models showed 95% of the time in the L-BFGS-B refinement, which evaluates the model one point at a time with numerical gradients. I stopped the run and deleted its partial output without opening it. Two changes, both to how hard the search works, not to what counts as a violation:
+
+1. The refinement around each of the five lowest sampled points is now a vectorised shrinking-box search: three rounds of 256 random points in a box around the current best, with half-widths 10%, 3% and 1% of each side (in log coordinates for the variables that are sampled log-uniformly). It replaces bounded L-BFGS-B.
+2. The 60-digit check runs only when the best point's float value is below zero. A point with a non-negative value cannot be a violation at any tolerance, so its float value is recorded instead.
+
+Gate AU0 was run again with this search and still passes (truth: 0 violations in 1,366 checks; planted: 320 of 320 found). The search is now about 45 times faster, so all four levels run in one pass. A weaker search could only find fewer violations, so the shares stay lower bounds.

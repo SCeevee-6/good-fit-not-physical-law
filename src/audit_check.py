@@ -2,8 +2,9 @@
 
 For a law and a domain (a box, or a face of a box), the search evaluates the law quantity of the model on
 scrambled Sobol points (log-uniform in variables that span a factor >= 4 and are positive), all corners and
-points on the faces, refines the five lowest values with bounded L-BFGS-B, and verifies the best point with
-mpmath at 60 significant digits. Points within 1e-3 of a pole or a log singularity of the model (its guards)
+points on the faces, refines the five lowest values by a shrinking-box search (three rounds of 256 points around
+the current best, at 10%, 3% and 1% of each side; protocol AU Addendum 1, which replaced bounded L-BFGS-B for
+speed), and verifies the best point with mpmath at 60 significant digits when its float value is below zero. Points within 1e-3 of a pole or a log singularity of the model (its guards)
 are excluded, so a protected division or log cannot produce a violation. A verified violation is a point in
 the domain where the law quantity is below -tau * scale. "No violation found" is not a proof that the law
 holds; reported shares are lower bounds.
@@ -13,12 +14,12 @@ import numpy as np
 import sympy as sp
 import mpmath
 from scipy.stats import qmc
-from scipy.optimize import minimize
 
 GUARD = 1e-3
 N_SOBOL = 2048
 N_FACE = 512
 N_REFINE = 5
+ROUNDS = ((0.10, 256), (0.03, 256), (0.01, 256))
 DPS = 60
 
 
@@ -165,31 +166,35 @@ def search(M, kind, var_idx, sign, box, seed, fixed=None):
         return dict(q=np.nan, x=None, q_mp=None, n_valid=0)
     qv = np.where(ok, q, np.inf)
     order = np.argsort(qv)[:N_REFINE]
+    logs = (lo > 0) & (hi / np.maximum(lo, 1e-300) >= 4)
+    fwd = lambda Y: np.where(logs, np.log(np.maximum(Y, 1e-300)), Y)       # noqa: E731
+    inv = lambda T: np.where(logs, np.exp(T), T)                            # noqa: E731
+    tlo, thi = fwd(lo), fwd(hi)
+    rng = np.random.default_rng(seed + 7)
     best_q, best_x = np.inf, None
     for i in order:
         if not np.isfinite(qv[i]):
             continue
-        x0 = Xs[i].copy()
-
-        def obj(y):
-            v, okk = law_values(M, embed(y[None, :]), kind, var_idx, sign)
-            return float(v[0]) if okk[0] else 1e300
-
-        try:
-            r = minimize(obj, x0, method='L-BFGS-B', bounds=list(zip(lo, hi)), options=dict(maxiter=100))
-            cand = [(r.fun, r.x), (qv[i], x0)]
-        except Exception:
-            cand = [(qv[i], x0)]
-        for fv_, xv in cand:
-            if np.isfinite(fv_) and fv_ < best_q:
-                best_q, best_x = float(fv_), np.clip(np.asarray(xv, float), lo, hi)
+        bq, bt = float(qv[i]), fwd(Xs[i])
+        for frac, npts in ROUNDS:
+            T = np.clip(bt + rng.uniform(-1, 1, (npts, len(lo))) * frac * (thi - tlo), tlo, thi)
+            Y = np.clip(inv(T), lo, hi)
+            qq, okk = law_values(M, embed(Y), kind, var_idx, sign)
+            qq = np.where(okk, qq, np.inf)
+            j = int(np.argmin(qq))
+            if qq[j] < bq:
+                bq, bt = float(qq[j]), T[j]
+        if bq < best_q:
+            best_q, best_x = bq, np.clip(inv(bt), lo, hi)
     if best_x is None:
         return dict(q=np.nan, x=None, q_mp=None, n_valid=n_valid)
     xfull = embed(best_x[None, :])[0]
+    if not best_q < 0:                     # no candidate violation at any tolerance: no high-precision check
+        return dict(q=best_q, x=xfull.tolist(), q_mp=best_q, n_valid=n_valid, verified=False)
     q_mp = law_value_mp(M, xfull, kind, var_idx, sign)
     if q_mp is None:                       # refined point failed verification: fall back to the best sample
         j = order[0]
         xfull = embed(Xs[j][None, :])[0]
         best_q = float(qv[j])
-        q_mp = law_value_mp(M, xfull, kind, var_idx, sign)
-    return dict(q=best_q, x=xfull.tolist(), q_mp=q_mp, n_valid=n_valid)
+        q_mp = law_value_mp(M, xfull, kind, var_idx, sign) if best_q < 0 else best_q
+    return dict(q=best_q, x=xfull.tolist(), q_mp=q_mp, n_valid=n_valid, verified=True)
