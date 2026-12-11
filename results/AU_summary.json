@@ -1,0 +1,119 @@
+{
+ "rows": 69088,
+ "parse_status": {
+  "ok_numeric": 36659,
+  "ok": 32309,
+  "error:SyntaxError": 97,
+  "error:ValueError": 13,
+  "error:ZeroDivisionError": 5,
+  "timeout": 4,
+  "unknown_symbols": 1
+ },
+ "accurate": 21018,
+ "accurate_by_group": {
+  "Feynman": 19468,
+  "Strogatz": 1550
+ },
+ "law_check_status": {
+  "ok": 18220,
+  "no_laws": 2797,
+  "timeout": 1
+ },
+ "fidelity_noise0": {
+  "rows": 15122,
+  "both": 4984,
+  "srbench_only": 2325,
+  "mine_only": 44,
+  "neither": 7769
+ },
+ "P1": {
+  "Feynman": {
+   "n": 8252,
+   "violating": 5197,
+   "share": 0.629786718371304,
+   "held": true
+  },
+  "Strogatz": {
+   "n": 717,
+   "violating": 403,
+   "share": 0.5620641562064156,
+   "held": true
+  }
+ },
+ "P2": {
+  "Feynman": {
+   "n": 8252,
+   "share_k1": 0.4151720794958798,
+   "share_k2": 0.629786718371304,
+   "held": false
+  },
+  "Strogatz": {
+   "n": 717,
+   "share_k1": 0.41841004184100417,
+   "share_k2": 0.5620641562064156,
+   "held": false
+  }
+ },
+ "P3": {
+  "n_violating": 5600,
+  "n_not": 3369,
+  "auroc_r2": 0.7232950907433321,
+  "held": false
+ },
+ "P3_extra": {
+  "auroc_complexity_for_violation": 0.8331890821778399,
+  "auroc_srbench_r2_test": 0.7615937857778908
+ },
+ "P4": {
+  "methods_with_30": 12,
+  "min_share": 0.28941176470588237,
+  "held": true
+ },
+ "P5": {
+  "n": 5246,
+  "violating": 223,
+  "share": 0.04250857796416317,
+  "held": true
+ },
+ "by_kind_k2": {
+  "SIGN": {
+   "n": 7809,
+   "violating": 2358,
+   "share": 0.3019592777564349
+  },
+  "MONO": {
+   "n": 8918,
+   "violating": 5233,
+   "share": 0.586790760260148
+  },
+  "FACE": {
+   "n": 440,
+   "violating": 95,
+   "share": 0.2159090909090909
+  }
+ },
+ "by_noise_k2": {
+  "0.0": {
+   "n": 1421,
+   "share": 0.4954257565095003
+  },
+  "0.001": {
+   "n": 2228,
+   "share": 0.49730700179533216
+  },
+  "0.01": {
+   "n": 2711,
+   "share": 0.6735521947620804
+  },
+  "0.1": {
+   "n": 2609,
+   "share": 0.7520122652357225
+  }
+ },
+ "witness_k2": {
+  "violating_law_checks": 14321,
+  "non_face": 14226,
+  "inside_data_box": 242,
+  "face": 95
+ }
+}
