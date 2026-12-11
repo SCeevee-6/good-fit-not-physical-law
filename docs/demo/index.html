@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Law map</title>
+<meta name="claude:search" content="An interactive map of a predator-prey model's state space showing where noisy data certify, refute or leave undecided a physical law of the fitted equation. You place measurements by clicking, change the noise and the polynomial degree, and inspect any point to see two equally good models that disagree there. It looks like a survey chart: inked teal and claret where the data decide, pale where they do not. Below, a bar chart shows how often published symbolic-regression formulas break such laws.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer built around one working tool, exact like a survey chart
+   IDEA a surveyor's map of state space: inked where the data reach, blank beyond
+   PICTURE the live phase plane coloured by zone for the chosen law, with data points and true orbits
+   COLOUR pale pink ground, ink, teal = certified, claret = refuted, parchment = undecided
+   TYPE Libre Franklin 800 for titles and figures, Libre Franklin for text
+   LAYOUT laptop: title, then map (2/3) beside controls and readout (1/3); phone: title, map, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5b524e,#b9aaa3);--paper:light-dark(#fff8f5,#261d19);--line:light-dark(#d9bdb4,#4a3a33);--cert:light-dark(#0d7680,#3fb1b9);--ref:light-dark(#990f3d,#e0567f);--und:light-dark(#efe4d6,#3a2f29);--off:light-dark(#fffdfc,#1f1814)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top h1{font-size:clamp(32px,4.6vw,50px)}
+.top p{margin:.6em 0 0;max-width:68ch;color:var(--mute)}
+.tool{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);margin-top:clamp(16px,2.4vw,28px);align-items:start}
+@media(max-width:820px){.tool{grid-template-columns:minmax(0,1fr)}}
+.mapbox{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px}
+.fig{position:relative;aspect-ratio:3/2;min-height:240px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 4px 2px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.panel{display:grid;gap:14px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.read div{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 10px 8px}
+.read b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.read small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.read .c b{color:var(--cert)}.read .r b{color:var(--ref)}
+.ctl{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:12px}
+.ctl label{font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.ctl label output{font-weight:400;color:var(--mute);white-space:nowrap}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--off);border:1px solid var(--line);border-radius:5px;min-height:44px;padding:0 10px}
+select{width:100%}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--cert);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+input[type=range]{width:100%;accent-color:var(--cert);height:28px}
+.insp{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-size:15px}
+.insp h2{font-size:18px;margin-bottom:6px}
+.insp p{margin:.4em 0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+</style>
+<section class="band top"><div class="wrap">
+<h1>Where the data decide a physical law</h1>
+<p>A predator-prey model is fitted to noisy measurements. Every colour on the map is a statement about all the models that fit those measurements equally well, not about one fitted model. Click the map to take a new measurement there and watch the inked region grow.</p>
+<div class="tool">
+<div class="mapbox">
+<div class="fig" id="fig"><canvas id="cv" aria-label="State-space map coloured by zone"></canvas></div>
+<div class="legend">
+<span><i class="sw" style="background:var(--cert)"></i>certified: every fitting model obeys the law</span>
+<span><i class="sw" style="background:var(--ref)"></i>refuted: every fitting model breaks it</span>
+<span><i class="sw" style="background:var(--und)"></i>undecided: the data cannot tell</span>
+</div>
+</div>
+<div class="panel">
+<div class="read" id="read">
+<div class="c"><b id="pc">0%</b><small>certified</small></div>
+<div class="r"><b id="pr">0%</b><small>refuted</small></div>
+<div><b id="pu">0%</b><small>undecided</small></div>
+</div>
+<div class="ctl">
+<label for="law">Law</label>
+<select id="law">
+<option value="0">Crowded prey decline: x′ ≤ 0 where x ≥ 2.5</option>
+<option value="1">Predators starve without prey: y′ ≤ 0 where x ≤ 1.5</option>
+<option value="2">Rare, unhunted prey grow: x′ ≥ 0 where x ≤ 2, y ≤ 0.4</option>
+</select>
+<div class="seg" role="group" aria-label="Click mode">
+<button id="mMeas" aria-pressed="true">Measure here</button>
+<button id="mInsp" aria-pressed="false">Inspect a point</button>
+</div>
+<label for="deg">Polynomial degree of the model <output id="degO">3</output></label>
+<input id="deg" type="range" min="1" max="4" step="1" value="3">
+<label for="sig">Noise in each measured rate <output id="sigO">0.10</output></label>
+<input id="sig" type="range" min="0.01" max="0.5" step="0.01" value="0.1">
+<label for="per">Measurements per trajectory <output id="perO">20</output></label>
+<input id="per" type="range" min="4" max="60" step="1" value="20">
+<div class="row"><button id="undo">Undo last</button><button id="reset">Reset data</button><button id="redraw">New noise</button></div>
+<label style="font-weight:400;justify-content:flex-start"><input id="orb" type="checkbox" checked> show the true system's orbits</label>
+</div>
+<div class="insp" id="insp"><h2>Two models, one dataset</h2><p>Choose “Inspect a point”, then click anywhere in the law's region.</p></div>
+</div>
+</div>
+</div></section>
+<style>
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}
+@media(max-width:820px){.why{grid-template-columns:minmax(0,1fr)}}
+.why h2{font-size:22px;margin-bottom:.4em}
+.why p{margin:0 0 .6em}
+.foot{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
+.foot a{color:inherit}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="why">
+<div><h2>What the colours mean</h2><p>The model is a polynomial of the chosen degree fitted to the measured rates. The set of all coefficient vectors that fit the data at 95% confidence is an ellipsoid, and over it the law's value at a state has an exact minimum and maximum. Teal means even the minimum obeys the law. Claret means even the maximum breaks it. Pale means the ellipsoid holds models on both sides.</p></div>
+<div><h2>No method can do better</h2><p>At an undecided state there are two systems, both in the model class, whose predictions on all your data differ by less than the noise, and which disagree about the law there. No algorithm can tell them apart. Least squares already reaches that limit, and the decided region grows only like (n/σ²)^(1/2d) with n measurements, noise σ and degree d.</p></div>
+<div><h2>What to do about it</h2><p>Measure where the map is pale, or build the law into the model's form. Raising the degree buys a better fit near the data and a smaller decided region away from it: try degree 4 against degree 2. Inspect a pale point to see the two systems the data cannot separate.</p></div>
+</div>
+</div></section>
+<style>
+.audit{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.audit .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(16px,3vw,40px);align-items:start}
+@media(max-width:820px){.audit .grid{grid-template-columns:minmax(0,1fr)}}
+.audit h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:.4em}
+.audit p{margin:0 0 .7em;max-width:62ch}
+.big{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1;color:var(--ref);font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:6px;font-size:14px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.2em;align-items:center;gap:8px}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--ref)}
+.bar span:first-child{text-align:right;color:var(--mute)}
+.bar b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.bars small{color:var(--mute);font-size:13px}
+</style>
+<section class="band audit"><div class="wrap grid">
+<div>
+<h2>Published formulas break laws the same way</h2>
+<p><span class="big">63%</span></p>
+<p>of the accurate Feynman formulas that 14 symbolic-regression methods published in the SRBench benchmark break a law the true formula obeys (its sign, or the direction it changes in a variable) within twice the sampled range. For the Strogatz ODE right-hand sides it is 56%. Each one fits the data with R² of at least 0.999.</p>
+<p>One of them, for the force F = YAx/d, fits the data to R² = 1.0 and gives F = −213 at a point just outside it, where the true force is +0.01. Its extra term is below one part in a million wherever there were data.</p>
+</div>
+<div>
+<div class="bars" id="bars"></div>
+<small>Share of each method's accurate models that break a law within twice the sampled range (number of models in brackets).</small>
+</div>
+</div></section>
+<section class="band" style="padding-top:clamp(16px,2vw,24px)"><div class="wrap">
+<p class="foot">True system: x′ = x − 0.4x² − 0.5xy, y′ = −0.6y + 0.4xy. Data are exact states with Gaussian noise on the measured rates, six starting trajectories from the project's training range. Theory and the audit of published models: <a href="https://github.com/SCeevee-6/good-fit-not-physical-law">github.com/SCeevee-6/good-fit-not-physical-law</a>.</p>
+</div></section>
+<script>
+{
+const X0=0,X1=6,Y0=0,Y1=4;
+const LAWS=[
+ {eq:0,s:-1,dom:(x,y)=>x>=2.5,txt:'x′ ≤ 0',name:'crowded prey decline'},
+ {eq:1,s:-1,dom:(x,y)=>x<=1.5,txt:'y′ ≤ 0',name:'predators starve without prey'},
+ {eq:0,s:1,dom:(x,y)=>x<=2&&y<=0.4,txt:'x′ ≥ 0',name:'rare, unhunted prey grow'}];
+const F=(x,y)=>[x-0.4*x*x-0.5*x*y,-0.6*y+0.4*x*y];
+let seed=7,deg=3,sig=0.1,per=20,mode='meas',lawI=0,showOrb=true,insp=null;
+let trajs=[],data=[],fit=null,hist=[];
+function rng(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+function gauss(){let u=0,v=0;while(!u)u=rng();v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function rk4(x,y,dt,n){const out=[[x,y]];for(let i=0;i<n;i++){const k1=F(x,y),k2=F(x+dt/2*k1[0],y+dt/2*k1[1]),k3=F(x+dt/2*k2[0],y+dt/2*k2[1]),k4=F(x+dt*k3[0],y+dt*k3[1]);x+=dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);y+=dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);out.push([x,y])}return out}
+function expo(d){const E=[];for(let t=0;t<=d;t++)for(let a=t;a>=0;a--)E.push([a,t-a]);return E}
+function phi(x,y,E){return E.map(([a,b])=>Math.pow(x,a)*Math.pow(y,b))}
+function sample(path,k){const out=[];for(let i=0;i<k;i++){const j=Math.round(i*(path.length-1)/Math.max(1,k-1));out.push(path[j])}return out}
+function makeTrajs(){let s0=seed;seed=11;trajs=[];for(let i=0;i<6;i++){const x=0.3+2.7*rng(),y=0.2+1.8*rng();trajs.push({path:rk4(x,y,0.05,400),k:null})}seed=s0}
+function buildData(){data=[];for(const t of trajs){const pts=sample(t.path,t.k||per);for(const [x,y] of pts){const f=F(x,y);data.push({x,y,d:[f[0]+sig*gauss(),f[1]+sig*gauss()]})}}}
+function chol(A){const n=A.length,L=A.map(r=>r.map(()=>0));for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let s=A[i][j];for(let k=0;k<j;k++)s-=L[i][k]*L[j][k];if(i===j){if(s<=0)return null;L[i][i]=Math.sqrt(s)}else L[i][j]=s/L[j][j]}return L}
+function cholInv(L){const n=L.length,I=[];for(let c=0;c<n;c++){const e=new Array(n).fill(0);e[c]=1;const z=new Array(n);for(let i=0;i<n;i++){let s=e[i];for(let k=0;k<i;k++)s-=L[i][k]*z[k];z[i]=s/L[i][i]}const x=new Array(n);for(let i=n-1;i>=0;i--){let s=z[i];for(let k=i+1;k<n;k++)s-=L[k][i]*x[k];x[i]=s/L[i][i]}I.push(x)}return I}
+function chi2q(p){const z=1.6449,c=2/(9*p);return p*Math.pow(1-c+z*Math.sqrt(c),3)}
+function doFit(){const E=expo(deg),p=E.length;if(data.length<p+2){fit=null;return}
+ const rows=data.map(r=>phi(r.x,r.y,E));const sc=new Array(p).fill(0);for(const r of rows)for(let j=0;j<p;j++)sc[j]+=r[j]*r[j];for(let j=0;j<p;j++)sc[j]=Math.sqrt(sc[j])||1;
+ const M=[...Array(p)].map(()=>new Array(p).fill(0));for(const r of rows)for(let i=0;i<p;i++)for(let j=0;j<=i;j++)M[i][j]+=r[i]*r[j]/(sc[i]*sc[j]);for(let i=0;i<p;i++)for(let j=i+1;j<p;j++)M[i][j]=M[j][i];
+ for(let i=0;i<p;i++)M[i][i]+=1e-12;const L=chol(M);if(!L){fit=null;return}const Minv=cholInv(L);
+ const xi=[0,1].map(eq=>{const b=new Array(p).fill(0);rows.forEach((r,n)=>{for(let j=0;j<p;j++)b[j]+=r[j]/sc[j]*data[n].d[eq]});return Minv.map(row=>row.reduce((s,v,j)=>s+v*b[j],0)/1).map((v,j)=>v/sc[j])});
+ fit={E,p,sc,Minv,xi,q:chi2q(p)}}
+function zoneAt(x,y,law){const {E,p,sc,Minv,xi,q}=fit;const f=phi(x,y,E);const a=f.map((v,j)=>law.s*v/sc[j]);let K=0;for(let i=0;i<p;i++){let t=0;for(let j=0;j<p;j++)t+=Minv[i][j]*a[j];K+=a[i]*t}K*=sig*sig;
+ const m=law.s*f.reduce((s,v,j)=>s+v*xi[law.eq][j],0);const h=Math.sqrt(q*K);return {m,K,h,z:m>=h?1:(m+h<0?-1:0)}}
+const cv=document.getElementById('cv'),fig=document.getElementById('fig');let W=0,H=0,dpr=1;const PAD={l:44,r:12,t:12,b:38};
+function colour(n){const t=document.createElement('i');t.style.color='var('+n+')';document.body.appendChild(t);const c=getComputedStyle(t).color;t.remove();const m=(c.match(/[\d.]+/g)||[0,0,0]).map(Number);m.rgb=c;return m}
+function sx(x){return PAD.l+(x-X0)/(X1-X0)*(W-PAD.l-PAD.r)}function sy(y){return H-PAD.b-(y-Y0)/(Y1-Y0)*(H-PAD.t-PAD.b)}
+function ix(px){return X0+(px-PAD.l)/(W-PAD.l-PAD.r)*(X1-X0)}function iy(py){return Y0+(H-PAD.b-py)/(H-PAD.t-PAD.b)*(Y1-Y0)}
+function draw(){const r=fig.getBoundingClientRect();W=r.width;H=r.height;dpr=window.devicePixelRatio||1;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const law=LAWS[lawI],cC=colour('--cert'),cR=colour('--ref'),cU=colour('--und'),cO=colour('--off'),ink=colour('--ink').rgb,mute=colour('--mute').rgb,line=colour('--line').rgb;
+ const pw=W-PAD.l-PAD.r,ph=H-PAD.t-PAD.b,cell=Math.max(3,Math.round(Math.min(pw,ph)/120)),nx=Math.ceil(pw/cell),ny=Math.ceil(ph/cell);
+ const off=document.createElement('canvas');off.width=nx;off.height=ny;const og=off.getContext('2d'),img=og.createImageData(nx,ny);let n=[0,0,0];
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=ix(PAD.l+(i+.5)*cell),y=iy(PAD.t+(j+.5)*cell);let c=cO;if(law.dom(x,y)){if(fit){const z=zoneAt(x,y,law).z;c=z>0?cC:z<0?cR:cU;n[z>0?0:z<0?1:2]++}else{c=cU;n[2]++}}const o=4*(j*nx+i);img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255}
+ og.putImageData(img,0,0);g.imageSmoothingEnabled=false;g.drawImage(off,PAD.l,PAD.t,nx*cell,ny*cell);g.clearRect(PAD.l+pw,0,W,H);g.clearRect(0,PAD.t+ph,W,H);
+ g.strokeStyle=line;g.lineWidth=1;g.strokeRect(PAD.l+.5,PAD.t+.5,pw,ph);
+ g.fillStyle=mute;g.font='13px "Libre Franklin",sans-serif';g.textAlign='center';for(let x=0;x<=6;x+=W<520?2:1){g.fillText(x,sx(x),H-PAD.b+16)}g.textAlign='right';for(let y=0;y<=4;y+=W<520?2:1)g.fillText(y,PAD.l-7,sy(y)+4);
+ g.textAlign='center';g.fillText('prey x',PAD.l+pw/2,H-6);g.save();g.translate(13,PAD.t+ph/2);g.rotate(-Math.PI/2);g.fillText('predator y',0,0);g.restore();
+ if(showOrb){g.strokeStyle=ink;g.globalAlpha=.35;g.lineWidth=1.2;for(const t of trajs){g.beginPath();t.path.forEach(([x,y],k)=>{k?g.lineTo(sx(x),sy(y)):g.moveTo(sx(x),sy(y))});g.stroke()}g.globalAlpha=1}
+ g.fillStyle=ink;for(const d of data){g.beginPath();g.arc(sx(d.x),sy(d.y),2.4,0,7);g.fill()}
+ if(insp){const X=sx(insp.x),Y=sy(insp.y);g.strokeStyle=ink;g.lineWidth=2;g.beginPath();g.arc(X,Y,8,0,7);g.moveTo(X-13,Y);g.lineTo(X+13,Y);g.moveTo(X,Y-13);g.lineTo(X,Y+13);g.stroke()}
+ const tot=n[0]+n[1]+n[2]||1;['pc','pr','pu'].forEach((id,k)=>document.getElementById(id).textContent=Math.round(100*n[k]/tot)+'%')}
+function Phi(z){const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function fmt(v){return Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(2)}
+function inspect(){const el=document.getElementById('insp');if(!insp){return}const law=LAWS[lawI];
+ if(!law.dom(insp.x,insp.y)){el.innerHTML='<h2>Two models, one dataset</h2><p>That point is outside the region where this law applies. Click inside the coloured region.</p>';return}
+ if(!fit){el.innerHTML='<h2>Two models, one dataset</h2><p>Not enough data to fit this degree yet.</p>';return}
+ const r=zoneAt(insp.x,insp.y,law),sd=Math.sqrt(r.K),gap=2*Math.abs(r.m)/sd,err=Phi(-Math.abs(r.m)/sd),v=law.s*r.m,rate=law.eq?'y′':'x′';
+ const holds=r.m>=0;const zone=r.z>0?'certified':r.z<0?'refuted':'undecided';
+ el.innerHTML=`<h2>At x = ${insp.x.toFixed(2)}, y = ${insp.y.toFixed(2)}: ${zone}</h2>
+ <p>The fitted model gives ${rate} = <span class="num">${fmt(v)}</span>, so it says the law ${holds?'holds':'breaks'} here. Its twin gives ${rate} = <span class="num">${fmt(-v)}</span> and says the opposite.</p>
+ <p>On all ${data.length} measurements the two differ by <span class="num">${gap.toFixed(2)}</span> noise standard deviations in total. ${gap<2?'That is less than the noise: the data cannot separate them.':gap<5?'The data lean one way but cannot rule the twin out.':'The data rule the twin out.'}</p>
+ <p>Best possible error of any method's verdict here, for one of the two: <span class="num">${(100*err).toFixed(err<.01?2:0)}%</span>.</p>`}
+function refresh(){doFit();draw();inspect()}
+function rebuild(){buildData();refresh()}
+function addMeas(x,y){hist.push(trajs.length);trajs.push({path:rk4(x,y,0.05,80),k:8});const pts=sample(trajs[trajs.length-1].path,8);for(const [a,b] of pts){const f=F(a,b);data.push({x:a,y:b,d:[f[0]+sig*gauss(),f[1]+sig*gauss()]})}refresh()}
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=ix(e.clientX-r.left),y=iy(e.clientY-r.top);if(x<X0||x>X1||y<Y0||y>Y1)return;if(mode==='meas')addMeas(x,y);else{insp={x,y};draw();inspect()}});
+function setMode(m){mode=m;document.getElementById('mMeas').setAttribute('aria-pressed',m==='meas');document.getElementById('mInsp').setAttribute('aria-pressed',m==='insp')}
+document.getElementById('mMeas').onclick=()=>setMode('meas');document.getElementById('mInsp').onclick=()=>setMode('insp');
+document.getElementById('law').onchange=e=>{lawI=+e.target.value;draw();inspect()};
+const bind=(id,o,f,fmtv)=>{const el=document.getElementById(id);el.oninput=()=>{f(+el.value);document.getElementById(o).textContent=fmtv(+el.value)}};
+bind('deg','degO',v=>{deg=v;refresh()},v=>v);bind('sig','sigO',v=>{sig=v;rebuild()},v=>v.toFixed(2));bind('per','perO',v=>{per=v;rebuild()},v=>v);
+document.getElementById('undo').onclick=()=>{if(!hist.length)return;trajs.length=hist.pop();rebuild()};
+document.getElementById('reset').onclick=()=>{makeTrajs();hist=[];insp=null;document.getElementById('insp').innerHTML='<h2>Two models, one dataset</h2><p>Choose “Inspect a point”, then click anywhere in the law\'s region.</p>';rebuild()};
+document.getElementById('redraw').onclick=()=>{seed=(seed*48271)%2147483647||7;rebuild()};
+document.getElementById('orb').onchange=e=>{showOrb=e.target.checked;draw()};
+const ro=new ResizeObserver(()=>draw());ro.observe(fig);
+new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const AU=[['SBP-GP',0.883,631],['GP-GOMEA',0.810,1521],['BSR',0.688,77],['EPLEX',0.678,1023],['Operon',0.671,1925],['gplearn',0.670,294],['FFX',0.630,184],['AFP_FE',0.547,896],['AFP',0.498,653],['DSR',0.486,220],['ITEA',0.419,695],['AIFeynman',0.289,850]];
+document.getElementById('bars').innerHTML=AU.map(([m,v,n])=>`<div class="bar"><span>${m} (${n})</span><i style="width:${(100*v).toFixed(1)}%"></i><b>${Math.round(100*v)}%</b></div>`).join('')+'';
+makeTrajs();buildData();insp={x:4.6,y:1.0};refresh();
+}
+</script>
+</body>
+</html>
